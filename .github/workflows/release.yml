@@ -1,0 +1,92 @@
+# Pushing a tag like v0.8.0 builds a signed app bundle and sends it to the Play Console
+# "Internal testing" track. Promote it to closed testing / production in the Play Console.
+#
+# Repository secrets (Settings > Secrets and variables > Actions), see play/README.md:
+#   SIGNING_KEYSTORE_BASE64   upload-keystore.jks as base64
+#   SIGNING_STORE_PASSWORD    keystore password
+#   SIGNING_KEY_ALIAS         key alias (upload)
+#   SIGNING_KEY_PASSWORD      key password
+#   PLAY_SERVICE_ACCOUNT_JSON service account key with release access to the app
+name: Release to Google Play
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: com.example.dokuflow
+
+jobs:
+  internal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version from tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::Tag must look like v1.2.3, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest -PappVersion="$APP_VERSION"
+
+      - name: Upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret SIGNING_KEYSTORE_BASE64 is missing"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          echo "SIGNING_STORE_FILE=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: Build app bundle
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease -PappVersion="$APP_VERSION"
+
+      - name: Keep bundle and R8 mapping
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ env.APP_VERSION }}
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/mapping/release/mapping.txt
+
+      - name: Upload to internal testing
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          releaseName: ${{ env.APP_VERSION }}
+          track: internal
+          status: completed
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
+          whatsNewDirectory: play/whatsnew
+
+      - name: Remove upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"

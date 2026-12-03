@@ -1,0 +1,21 @@
+<!-- Launcher icon artwork, same shapes as app/src/main/res/drawable/ic_launcher_*.xml.
+     The viewBox shows the part a launcher mask leaves visible (the middle 72 of 108 units). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A6FD0"/>
+      <stop offset="1" stop-color="#22408C"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <g transform="translate(54 54) scale(0.9) translate(-54 -54)">
+    <path d="M33,32a4,4 0 0 1 4,-4H65a4,4 0 0 1 4,4V70a4,4 0 0 1 -4,4H37a4,4 0 0 1 -4,-4Z" fill="#FFFFFF" fill-opacity="0.35"/>
+    <path d="M39,38a4,4 0 0 1 4,-4H64L75,45V76a4,4 0 0 1 -4,4H43a4,4 0 0 1 -4,-4Z" fill="#FFFFFF"/>
+    <path d="M64,34V41a4,4 0 0 0 4,4H75Z" fill="#C3D1F4"/>
+    <path d="M46.5,49.5h21a1.5,1.5 0 0 1 0,3h-21a1.5,1.5 0 0 1 0,-3zM46.5,55.5h21a1.5,1.5 0 0 1 0,3h-21a1.5,1.5 0 0 1 0,-3zM46.5,61.5h13a1.5,1.5 0 0 1 0,3h-13a1.5,1.5 0 0 1 0,-3z" fill="#3557A8"/>
+    <path d="M46,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" fill="#D93025"/>
+    <path d="M52.5,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" fill="#2F6FDE"/>
+    <path d="M59,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" fill="#1E8E3E"/>
+    <path d="M65.5,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" fill="#E8710A"/>
+  </g>
+</svg>

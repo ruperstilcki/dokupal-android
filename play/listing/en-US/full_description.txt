@@ -1,0 +1,43 @@
+DokuFlow opens your PDFs and Office documents and gives you the tools to work with them, right on your phone. It has no ads, no account and no internet permission: your files never leave the device.
+
+READ PDF FILES
+• Smooth scrolling and pinch to zoom, even for documents with hundreds of pages
+• Search the text, select and copy it, jump to any page
+• Picks up where you left off and keeps a list of recent documents
+• Night reading mode with inverted pages, plus light and dark themes
+• Opens password-protected PDFs
+• Read aloud with your phone's text-to-speech voice
+
+OPEN OFFICE DOCUMENTS
+• Word (.docx), Excel (.xlsx) and PowerPoint (.pptx)
+• OpenDocument files from LibreOffice (.odt, .ods, .odp), CSV and plain text
+• Edit cells in Excel workbooks: totals and other formulas update as you type, and the result is saved as a new copy
+
+SIGN AND ANNOTATE
+• Draw your signature once and place it on any PDF
+• Highlight, write by hand or add text
+• Changes are saved to a new copy, the original stays untouched
+
+ORGANIZE PAGES
+• Merge several PDFs into one
+• Split a PDF or extract the pages you need
+• Reorder, rotate or delete pages with a thumbnail grid
+
+SCAN AND CONVERT
+• Scan paper documents with the camera, with automatic edge detection and cleanup
+• Turn photos into a PDF
+• Save PDF pages as JPG or PNG images
+• Recognize text (OCR) to make scanned pages searchable (Latin script)
+
+MORE PDF TOOLS
+• Compress large PDFs to share them more easily
+• Add page numbers or a text watermark
+• Protect a PDF with a password (AES-256) or save a copy without the password
+
+ALL YOUR DOCUMENTS IN ONE PLACE
+Optionally allow file access to see every PDF, Word, Excel and PowerPoint file on your phone in one list. You can also open files from any file manager, email or chat app with "Open with".
+
+PRIVATE BY DESIGN
+• No internet permission: the app cannot upload your documents
+• No ads and no account
+• Everything you create is saved to Download/DokuFlow, where every file manager can see it

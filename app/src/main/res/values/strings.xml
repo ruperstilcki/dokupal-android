@@ -1,0 +1,431 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">DokuFlow</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_more">More options</string>
+    <string name="default_document_name">Document.pdf</string>
+
+    <!-- Home -->
+    <string name="home_open_pdf">Open file</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_recent_header">Recent</string>
+    <string name="home_clear_recents">Clear list</string>
+    <string name="home_empty_title">No documents yet</string>
+    <string name="home_empty_body">Open a PDF, Word, Excel, PowerPoint or OpenDocument file from your phone, or choose DokuFlow when opening one from another app.</string>
+    <string name="home_remove_from_recents">Remove from list</string>
+    <string name="home_clear_recents_title">Clear recent documents?</string>
+    <string name="home_clear_recents_body">The files themselves are not deleted. Only the list in DokuFlow is cleared.</string>
+    <string name="home_clear_recents_confirm">Clear</string>
+    <string name="recent_page_progress">Page %1$d of %2$d</string>
+    <string name="home_open_failed">This file could not be opened.</string>
+
+    <!-- Viewer -->
+    <string name="viewer_search">Search</string>
+    <string name="viewer_share">Share</string>
+    <string name="viewer_share_via">Share PDF</string>
+    <string name="viewer_share_document">Share document</string>
+    <string name="viewer_open_with">Open with another app</string>
+    <string name="viewer_go_to_page">Go to page</string>
+    <string name="viewer_night_reading">Night reading</string>
+    <string name="viewer_go_to_page_label">Page (1–%1$d)</string>
+    <string name="viewer_go">Go</string>
+    <string name="viewer_no_app_found">No app found for this action.</string>
+    <string name="viewer_error_title">Can\'t open this document</string>
+    <string name="viewer_error_permission">DokuFlow no longer has access to this file. Open it again from the app where it is stored.</string>
+    <string name="viewer_error_not_found">The file was moved or deleted.</string>
+    <string name="viewer_error_generic">The file may be damaged or is not a valid PDF.</string>
+    <string name="viewer_error_remove">Remove from list</string>
+    <string name="viewer_add_bookmark">Bookmark this page</string>
+    <string name="viewer_remove_bookmark">Remove bookmark</string>
+    <string name="viewer_navigation">Contents &amp; bookmarks</string>
+    <string name="viewer_bookmarks">Bookmarks</string>
+    <string name="viewer_contents">Contents</string>
+    <string name="viewer_bookmarks_empty">No bookmarks yet. Tap the bookmark icon at the top to save the current page.</string>
+    <string name="viewer_contents_empty">This document has no table of contents.</string>
+    <string name="viewer_contents_unavailable">The table of contents could not be read.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_night_reading_summary">Show pages with inverted colors (white text on black)</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_clear_recents_summary">Remove all documents from the recent list</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_privacy_note">Your documents stay on this phone. DokuFlow has no internet access.</string>
+
+    <!-- Home tabs -->
+    <string name="home_tab_recent">Recent</string>
+    <string name="home_tab_tools">Tools</string>
+
+    <!-- Viewer: page tools -->
+    <string name="viewer_tools">PDF tools</string>
+
+    <!-- Tools: shared -->
+    <string name="tool_scan_title">Scan document</string>
+    <string name="tool_scan_desc">Use the camera to create a PDF</string>
+    <string name="tool_organize_title">Organize pages</string>
+    <string name="tool_organize_desc">Reorder, rotate or delete pages</string>
+    <string name="tool_merge_title">Merge PDFs</string>
+    <string name="tool_merge_desc">Combine several files into one</string>
+    <string name="tool_split_title">Split &amp; extract</string>
+    <string name="tool_split_desc">Pull out pages or cut a PDF into parts</string>
+    <string name="tool_images_title">Images to PDF</string>
+    <string name="tool_images_desc">Turn photos into a PDF</string>
+    <string name="tool_working">Working…</string>
+    <string name="tool_saved_title">Saved to Downloads</string>
+    <plurals name="tool_saved_count">
+        <item quantity="one">%1$d file in Download/DokuFlow</item>
+        <item quantity="other">%1$d files in Download/DokuFlow</item>
+    </plurals>
+    <plurals name="tool_saved_more">
+        <item quantity="one">and %1$d more file</item>
+        <item quantity="other">and %1$d more files</item>
+    </plurals>
+    <string name="tool_open">Open</string>
+    <string name="tool_done">Done</string>
+    <string name="tool_ok">OK</string>
+    <string name="tool_error_title">Something went wrong</string>
+    <string name="tool_error_password">This PDF is password protected. Password-protected files are not supported by this tool yet.</string>
+    <string name="tool_error_unreadable">A file could not be read. It may be damaged, moved, or no longer accessible.</string>
+    <string name="tool_error_write">The result could not be saved. Check that there is enough free space.</string>
+    <string name="tool_error_too_large">The document is too large to process on this device.</string>
+    <string name="tool_storage_denied">Storage permission is needed to save files to Downloads.</string>
+    <plurals name="page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+
+    <!-- Output file names (without .pdf) -->
+    <string name="merge_output_name">Merged %1$s</string>
+    <string name="organize_output_name">%1$s (edited)</string>
+    <string name="pages_output_name">%1$s (pages %2$s)</string>
+    <string name="page_output_name">%1$s (page %2$d)</string>
+    <string name="part_output_name">%1$s (part %2$d)</string>
+    <string name="images_output_name">Images %1$s</string>
+    <string name="scan_output_name">Scan %1$s</string>
+
+    <!-- Merge -->
+    <string name="merge_add_files">Add PDFs</string>
+    <string name="merge_empty">Add two or more PDFs. They are joined in the order shown.</string>
+    <string name="merge_hint">Drag the handle to change the order.</string>
+    <string name="merge_drag">Drag to reorder</string>
+    <string name="merge_remove">Remove from list</string>
+    <plurals name="merge_button">
+        <item quantity="one">Merge %1$d file</item>
+        <item quantity="other">Merge %1$d files</item>
+    </plurals>
+
+    <!-- Organize -->
+    <string name="organize_hint">Tap pages to select them. Long-press and drag to move a page.</string>
+    <string name="organize_page_label">Page %1$d</string>
+    <plurals name="organize_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="organize_select_all">Select all</string>
+    <string name="organize_clear_selection">Clear selection</string>
+    <string name="organize_rotate_left">Rotate left</string>
+    <string name="organize_rotate_right">Rotate right</string>
+    <string name="organize_delete">Delete pages</string>
+    <string name="organize_extract">Extract to new PDF</string>
+    <string name="organize_save">Save as new PDF</string>
+    <string name="organize_discard_title">Discard changes?</string>
+    <string name="organize_discard_body">Your changes have not been saved. The original file is never modified.</string>
+    <string name="organize_discard_confirm">Discard</string>
+    <string name="organize_keep_editing">Keep editing</string>
+
+    <!-- Split -->
+    <string name="split_mode_extract">Extract pages</string>
+    <string name="split_mode_extract_desc">Copy the chosen pages into one new PDF</string>
+    <string name="split_mode_ranges">Split by ranges</string>
+    <string name="split_mode_ranges_desc">One new PDF for each range you enter</string>
+    <string name="split_mode_every">Split every N pages</string>
+    <string name="split_mode_every_desc">Cut the document into equal parts</string>
+    <string name="split_pages_label">Pages</string>
+    <string name="split_pages_hint" tools:ignore="TypographyDashes">e.g. 1-3, 5, 8-</string>
+    <string name="split_every_label">Pages per file</string>
+    <string name="split_needs_input">Enter page numbers or ranges, separated by commas.</string>
+    <string name="split_error_syntax">\"%1$s\" is not a page number or range.</string>
+    <string name="split_error_bounds">\"%1$s\" is outside the document (1–%2$d).</string>
+    <string name="split_error_reversed">\"%1$s\" goes backwards. Write the smaller page first.</string>
+    <string name="split_error_count">Enter a number from 1 to %1$d.</string>
+    <plurals name="split_preview_files">
+        <item quantity="one">%1$d new file</item>
+        <item quantity="other">%1$d new files</item>
+    </plurals>
+    <string name="split_button_extract">Extract</string>
+    <string name="split_button_split">Split</string>
+
+    <!-- Images to PDF -->
+    <string name="images_add">Add images</string>
+    <string name="images_empty">Choose photos or images. Each one becomes a page.</string>
+    <string name="images_hint">Long-press and drag to change the order.</string>
+    <string name="images_item">Image %1$d</string>
+    <string name="images_remove">Remove image %1$d</string>
+    <string name="images_size_a4">A4 page</string>
+    <string name="images_size_fit">Fit to image</string>
+    <string name="images_button">Create PDF (%1$d)</string>
+
+    <!-- Annotate -->
+    <string name="tool_annotate_title">Annotate &amp; sign</string>
+    <string name="tool_annotate_desc">Write, highlight, add text or a signature</string>
+    <string name="viewer_annotate">Annotate &amp; sign</string>
+    <string name="annotate_title">Annotate</string>
+    <string name="annotate_save">Save</string>
+    <string name="annotate_undo">Undo</string>
+    <string name="annotate_redo">Redo</string>
+    <string name="annotate_output_name">%1$s (annotated)</string>
+    <string name="annotate_tool_pen">Pen</string>
+    <string name="annotate_tool_highlighter">Highlight</string>
+    <string name="annotate_tool_text">Text</string>
+    <string name="annotate_tool_eraser">Eraser</string>
+    <string name="annotate_tool_select">Move</string>
+    <string name="annotate_tool_sign">Sign</string>
+    <string name="annotate_width_thin">Thin</string>
+    <string name="annotate_width_medium">Medium</string>
+    <string name="annotate_width_thick">Thick</string>
+    <string name="annotate_color">Color</string>
+    <string name="annotate_hint_text">Tap the page where the text should start.</string>
+    <string name="annotate_hint_eraser">Touch a mark to remove it.</string>
+    <string name="annotate_hint_select">Tap a mark to select it. Use two fingers to zoom.</string>
+    <string name="annotate_hint_drag">Drag to move</string>
+    <string name="annotate_add_text">Add text</string>
+    <string name="annotate_edit_text">Edit text</string>
+    <string name="annotate_size_s">Small</string>
+    <string name="annotate_size_m">Medium</string>
+    <string name="annotate_size_l">Large</string>
+    <string name="annotate_size_xl">Huge</string>
+    <string name="annotate_smaller">Smaller</string>
+    <string name="annotate_larger">Larger</string>
+    <string name="annotate_delete">Delete</string>
+    <string name="annotate_previous_page">Previous page</string>
+    <string name="annotate_next_page">Next page</string>
+    <string name="annotate_signatures_title">Your signatures</string>
+    <string name="annotate_signature_new">Draw new signature</string>
+    <string name="annotate_signature_delete">Forget this signature</string>
+    <string name="annotate_signature_pad_title">Draw your signature</string>
+    <string name="annotate_signature_hint">Sign here</string>
+    <string name="annotate_signature_clear">Clear</string>
+    <string name="annotate_signature_remember">Remember this signature on this phone</string>
+    <string name="annotate_signature_use">Use signature</string>
+
+    <!-- Office preview -->
+    <string name="office_save_as_pdf">Save as PDF</string>
+    <string name="office_search_hint">Find in document</string>
+    <string name="office_search_none">No matches</string>
+    <string name="office_search_count">%1$d of %2$d</string>
+    <string name="office_previous_match">Previous match</string>
+    <string name="office_next_match">Next match</string>
+    <string name="office_close_search">Close search</string>
+    <string name="office_error_title">Can\'t show this document</string>
+    <string name="office_error_too_large">The document is too large to preview on this device.</string>
+    <string name="office_error_protected">This file is password protected or uses an older format (.doc, .xls, .ppt) that DokuFlow can\'t preview yet.</string>
+    <string name="office_error_damaged">The file may be damaged, or its content doesn\'t match its type.</string>
+    <string name="office_label_image">Image</string>
+    <string name="office_label_chart">Chart</string>
+    <string name="office_label_object">Embedded object</string>
+    <string name="office_truncated">This document is very large. Only the first part is shown.</string>
+    <string name="office_slide">Slide %1$d</string>
+    <string name="office_empty_sheet">This sheet is empty.</string>
+    <string name="office_empty_document">This document is empty.</string>
+    <string name="office_format_docx">Word document</string>
+    <string name="office_format_odt">OpenDocument text</string>
+    <string name="office_format_xlsx">Excel workbook</string>
+    <string name="office_format_ods">OpenDocument spreadsheet</string>
+    <string name="office_format_csv">CSV table</string>
+    <string name="office_format_pptx">PowerPoint presentation</string>
+    <string name="office_format_odp">OpenDocument presentation</string>
+    <string name="office_format_txt">Text file</string>
+
+    <!-- Spreadsheet cell editing -->
+    <string name="sheet_edit_action">Edit cells</string>
+    <string name="sheet_edit_title">Edit cells</string>
+    <plurals name="sheet_edit_changes">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <string name="sheet_edit_undo">Undo</string>
+    <string name="sheet_edit_save">Save copy</string>
+    <string name="sheet_edit_note">Tap a cell to change it. Totals and other formulas update as you edit; changes are saved to a new copy.</string>
+    <string name="sheet_edit_truncated">This sheet is very large. Only the first part can be edited here.</string>
+    <string name="sheet_edit_empty">This workbook has no sheets that can be edited.</string>
+    <string name="sheet_edit_value">Value</string>
+    <string name="sheet_edit_hint">Text, a number, or =formula</string>
+    <string name="sheet_edit_bad_formula">Check the formula: brackets, commas and quotes must match.</string>
+    <string name="sheet_edit_apply">Apply</string>
+    <string name="sheet_edit_clear">Clear</string>
+    <string name="sheet_edit_calculated">This cell is calculated by a formula. Typing a value replaces the formula.</string>
+    <string name="sheet_edit_shown_as">Shown as %1$s</string>
+    <string name="sheet_edit_locked_formula">This cell holds a formula shared with other cells, so it can\'t be changed here.</string>
+    <string name="sheet_edit_locked_header">This is a table column header, so it can\'t be changed here.</string>
+    <string name="sheet_edit_discard_title">Discard changes?</string>
+    <string name="sheet_edit_discard_body">Your changes haven\'t been saved to a copy yet.</string>
+    <string name="sheet_edit_discard">Discard</string>
+    <string name="sheet_edit_keep">Keep editing</string>
+    <string name="sheet_edit_output_name">%1$s (edited)</string>
+
+    <!-- PDF tools (v0.5) -->
+    <string name="tool_compress_title">Compress PDF</string>
+    <string name="tool_compress_desc">Make large files smaller</string>
+    <string name="tool_page_numbers_title">Page numbers</string>
+    <string name="tool_page_numbers_desc">Number the pages of a PDF</string>
+    <string name="tool_watermark_title">Watermark</string>
+    <string name="tool_watermark_desc">Stamp text across every page</string>
+    <string name="tool_protect_title">Protect with password</string>
+    <string name="tool_protect_desc">Require a password to open</string>
+    <string name="tool_unlock_title">Remove password</string>
+    <string name="tool_unlock_desc">Save a copy without password</string>
+    <string name="tool_to_images_title">PDF to images</string>
+    <string name="tool_to_images_desc">Save pages as JPG or PNG</string>
+    <string name="tool_error_wrong_password">The password is not correct.</string>
+    <string name="tool_error_not_protected">This PDF has no password or restrictions to remove.</string>
+    <string name="tool_error_not_smaller">This PDF can\'t be made noticeably smaller. Its pictures are already compressed, or it contains mostly text.</string>
+    <string name="numbered_output_name">%1$s (numbered)</string>
+    <string name="watermark_output_name">%1$s (watermark)</string>
+    <string name="protected_output_name">%1$s (protected)</string>
+    <string name="unlocked_output_name">%1$s (unlocked)</string>
+    <string name="compressed_output_name">%1$s (compressed)</string>
+    <string name="option_small">Small</string>
+    <string name="option_medium">Medium</string>
+    <string name="option_large">Large</string>
+    <string name="percent">%1$d%%</string>
+    <string name="position_top_left">Top left</string>
+    <string name="position_top_center">Top center</string>
+    <string name="position_top_right">Top right</string>
+    <string name="position_bottom_left">Bottom left</string>
+    <string name="position_bottom_center">Bottom center</string>
+    <string name="position_bottom_right">Bottom right</string>
+    <string name="numbers_position">Position</string>
+    <string name="numbers_format">Format</string>
+    <string name="numbers_format_page">Page %1$d</string>
+    <string name="numbers_format_of">%1$d / %2$d</string>
+    <string name="numbers_format_page_of">Page %1$d of %2$d</string>
+    <string name="numbers_size">Text size</string>
+    <string name="numbers_first">First number</string>
+    <string name="numbers_skip_first">Skip the first page</string>
+    <string name="numbers_skip_first_desc">For a cover page. Numbering still counts it.</string>
+    <string name="numbers_button">Add page numbers</string>
+    <string name="watermark_text">Watermark text</string>
+    <string name="watermark_default">CONFIDENTIAL</string>
+    <string name="watermark_direction">Direction</string>
+    <string name="watermark_diagonal">Diagonal</string>
+    <string name="watermark_horizontal">Horizontal</string>
+    <string name="watermark_size">Size</string>
+    <string name="watermark_opacity">Opacity</string>
+    <string name="watermark_color">Color</string>
+    <string name="watermark_button">Add watermark</string>
+    <string name="color_gray">Gray</string>
+    <string name="color_red">Red</string>
+    <string name="color_blue">Blue</string>
+    <string name="protect_password">Password</string>
+    <string name="protect_confirm">Repeat password</string>
+    <string name="protect_mismatch">The passwords don\'t match.</string>
+    <plurals name="protect_too_short">
+        <item quantity="one">Use at least %1$d character.</item>
+        <item quantity="other">Use at least %1$d characters.</item>
+    </plurals>
+    <string name="protect_allow_print">Allow printing</string>
+    <string name="protect_allow_copy">Allow copying text</string>
+    <string name="protect_note">Keep the password safe. Without it the protected copy can\'t be opened. Your original file stays unchanged.</string>
+    <string name="protect_button">Protect</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="unlock_password">Current password</string>
+    <string name="unlock_note">Leave it empty if the PDF opens without a password but doesn\'t allow printing or copying.</string>
+    <string name="unlock_button">Remove password</string>
+    <string name="source_password_protected">Password protected</string>
+    <string name="compress_level">Compression</string>
+    <string name="compress_light">Light</string>
+    <string name="compress_light_desc">Best picture quality, smaller savings</string>
+    <string name="compress_medium">Recommended</string>
+    <string name="compress_medium_desc">Good quality, good savings</string>
+    <string name="compress_strong">Strong</string>
+    <string name="compress_strong_desc">Smallest file, lower picture quality</string>
+    <string name="compress_note">Only pictures are compressed. Text and drawings stay sharp.</string>
+    <string name="compress_button">Compress</string>
+    <string name="compress_summary">%1$s → %2$s (%3$d%% smaller)</string>
+    <string name="to_images_all_pages">All pages</string>
+    <string name="to_images_some_pages">Selected pages</string>
+    <string name="to_images_format">Format</string>
+    <string name="format_jpg" translatable="false">JPG</string>
+    <string name="format_png" translatable="false">PNG</string>
+    <string name="to_images_resolution">Resolution</string>
+    <string name="resolution_screen" tools:ignore="PluralsCandidate">Screen (%1$d dpi)</string>
+    <string name="resolution_standard" tools:ignore="PluralsCandidate">Standard (%1$d dpi)</string>
+    <string name="resolution_print" tools:ignore="PluralsCandidate">Print quality (%1$d dpi)</string>
+    <string name="to_images_note">Images are saved to Download/DokuFlow, one per page.</string>
+    <plurals name="to_images_button">
+        <item quantity="one">Save %1$d image</item>
+        <item quantity="other">Save %1$d images</item>
+    </plurals>
+
+    <!-- Scan -->
+    <string name="scan_unavailable">The document scanner is not available on this device. It needs Google Play services.</string>
+
+    <!-- OCR and read aloud (v0.6) -->
+    <string name="tool_ocr_title">Recognize text (OCR)</string>
+    <string name="tool_ocr_desc">Make scanned pages searchable</string>
+    <string name="ocr_button">Recognize text</string>
+    <string name="ocr_output_name">%1$s (OCR)</string>
+    <string name="ocr_skip_text_pages">Skip pages that already have text</string>
+    <string name="ocr_skip_text_pages_desc">Only pictures of text are recognized; existing text stays as it is.</string>
+    <string name="ocr_save_text">Also save the text as a .txt file</string>
+    <string name="ocr_save_text_desc">Handy for copying the text into another app.</string>
+    <string name="ocr_note">Recognition runs on your phone and works with Latin script (English, Serbian Latin, German, French and more). Cyrillic is not supported. The first time, Google Play services may download the recognition model.</string>
+    <string name="ocr_downloading">Downloading text recognition…</string>
+    <string name="ocr_downloading_percent">Downloading text recognition (%1$d%%)…</string>
+    <string name="ocr_progress_page">Page %1$d of %2$d</string>
+    <plurals name="ocr_summary">
+        <item quantity="one">Text recognized on %1$d page.</item>
+        <item quantity="other">Text recognized on %1$d pages.</item>
+    </plurals>
+    <plurals name="ocr_summary_unsupported">
+        <item quantity="one">%1$d page looked like Cyrillic and was left as it is.</item>
+        <item quantity="other">%1$d pages looked like Cyrillic and were left as they are.</item>
+    </plurals>
+    <string name="tool_error_unsupported_script">This document seems to be written in Cyrillic, which text recognition does not support. The file was not changed.</string>
+    <string name="tool_error_ocr_unavailable">Text recognition is not available. It is installed once by Google Play services, which needs an internet connection for that. Try again later.</string>
+    <string name="tool_error_no_text_found">No text was found. The pages may be blank, too blurry, or in a script that is not supported (such as Cyrillic).</string>
+    <string name="tool_error_already_has_text">Every page of this PDF already has text, so there is nothing to recognize.</string>
+
+    <string name="read_aloud_title">Read aloud</string>
+    <string name="read_aloud_finished">Finished reading</string>
+    <string name="read_aloud_play">Play</string>
+    <string name="read_aloud_pause">Pause</string>
+    <string name="read_aloud_previous">Previous page</string>
+    <string name="read_aloud_next">Next page</string>
+    <string name="read_aloud_stop">Stop reading</string>
+    <string name="read_aloud_speed">%1$s×</string>
+    <string name="read_aloud_no_text_title">No text to read</string>
+    <string name="read_aloud_no_text_body">The pages of this PDF are pictures without text, as in most scans. Recognize the text first, then open the new copy to read it aloud.</string>
+    <string name="read_aloud_error_engine">Text-to-speech is not available. Install or enable a speech engine in the system settings.</string>
+    <string name="read_aloud_error_text">The text of this PDF could not be read.</string>
+
+    <!-- Files on the device (v0.6) -->
+    <string name="home_tab_files">Files</string>
+    <string name="files_access_title">See all your documents</string>
+    <string name="files_access_body">Allow DokuFlow to access all files to list every PDF, Word, Excel and PowerPoint document on this phone in one place. Files are only read on your phone and never uploaded.</string>
+    <string name="files_access_button">Allow access</string>
+    <string name="files_search">Search documents</string>
+    <string name="files_clear_search">Clear search</string>
+    <string name="files_filter_all">All</string>
+    <string name="files_filter_pdf">PDF</string>
+    <string name="files_filter_documents">Documents</string>
+    <string name="files_filter_spreadsheets">Spreadsheets</string>
+    <string name="files_filter_presentations">Presentations</string>
+    <string name="files_sort">Sort</string>
+    <string name="files_sort_newest">Newest first</string>
+    <string name="files_sort_name">Name</string>
+    <string name="files_sort_largest">Largest first</string>
+    <string name="files_empty">No documents were found on this device.</string>
+    <string name="files_no_match">No documents match.</string>
+</resources>

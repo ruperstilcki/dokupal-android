@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two pages; the front one carries text lines and one chip per format: PDF, Word, Excel, PowerPoint.
+     Same shapes as play/graphics/icon.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <path
+            android:fillAlpha="0.35"
+            android:fillColor="#FFFFFF"
+            android:pathData="M33,32a4,4 0 0 1 4,-4H65a4,4 0 0 1 4,4V70a4,4 0 0 1 -4,4H37a4,4 0 0 1 -4,-4Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M39,38a4,4 0 0 1 4,-4H64L75,45V76a4,4 0 0 1 -4,4H43a4,4 0 0 1 -4,-4Z" />
+        <path
+            android:fillColor="#FFC3D1F4"
+            android:pathData="M64,34V41a4,4 0 0 0 4,4H75Z" />
+        <path
+            android:fillColor="#FF3557A8"
+            android:pathData="M46.5,49.5h21a1.5,1.5 0 0 1 0,3h-21a1.5,1.5 0 0 1 0,-3zM46.5,55.5h21a1.5,1.5 0 0 1 0,3h-21a1.5,1.5 0 0 1 0,-3zM46.5,61.5h13a1.5,1.5 0 0 1 0,3h-13a1.5,1.5 0 0 1 0,-3z" />
+        <path
+            android:fillColor="#FFD93025"
+            android:pathData="M46,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" />
+        <path
+            android:fillColor="#FF2F6FDE"
+            android:pathData="M52.5,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" />
+        <path
+            android:fillColor="#FF1E8E3E"
+            android:pathData="M59,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" />
+        <path
+            android:fillColor="#FFE8710A"
+            android:pathData="M65.5,69h3a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1h-3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1z" />
+    </group>
+</vector>
