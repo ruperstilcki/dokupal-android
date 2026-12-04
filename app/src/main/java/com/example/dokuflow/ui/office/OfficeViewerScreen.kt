@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -99,6 +101,7 @@ fun OfficeViewerScreen(
     viewModel: OfficeViewModel,
     onBack: () -> Unit,
     onEditCells: () -> Unit,
+    onEditText: () -> Unit,
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -113,6 +116,9 @@ fun OfficeViewerScreen(
     var matches by remember { mutableStateOf(0 to 0) }
     var menuOpen by remember { mutableStateOf(false) }
     val ready = state as? OfficeState.Ready
+    var presenting by rememberSaveable { mutableStateOf(false) }
+    var slide by rememberSaveable { mutableIntStateOf(0) }
+    val deck = ready?.document?.deck?.takeIf { it.slides.isNotEmpty() }
 
     val closeSearch: () -> Unit = {
         searching = false
@@ -122,121 +128,145 @@ fun OfficeViewerScreen(
     }
     BackHandler(enabled = searching) { closeSearch() }
 
-    Scaffold(
-        topBar = {
-            if (searching) {
-                SearchBar(
-                    query = query,
-                    matches = matches,
-                    onQueryChange = {
-                        query = it
-                        if (it.isBlank()) {
-                            webView?.clearMatches()
-                            matches = 0 to 0
-                        } else {
-                            webView?.findAllAsync(it)
-                        }
-                    },
-                    onNext = { webView?.findNext(true) },
-                    onPrevious = { webView?.findNext(false) },
-                    onClose = closeSearch,
-                )
-            } else {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                stringResource(formatLabel(viewModel.format)),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                        }
-                    },
-                    actions = {
-                        if (ready != null && viewModel.format == OfficeFormat.XLSX) {
-                            IconButton(onClick = onEditCells) {
-                                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.sheet_edit_action))
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                if (searching) {
+                    SearchBar(
+                        query = query,
+                        matches = matches,
+                        onQueryChange = {
+                            query = it
+                            if (it.isBlank()) {
+                                webView?.clearMatches()
+                                matches = 0 to 0
+                            } else {
+                                webView?.findAllAsync(it)
                             }
-                        }
-                        if (ready != null) {
-                            IconButton(onClick = { searching = true }) {
-                                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.viewer_search))
+                        },
+                        onNext = { webView?.findNext(true) },
+                        onPrevious = { webView?.findNext(false) },
+                        onClose = closeSearch,
+                    )
+                } else {
+                    TopAppBar(
+                        title = {
+                            Column {
+                                Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    stringResource(formatLabel(viewModel.format)),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
-                        }
-                        IconButton(onClick = { context.shareDocument(documentUri, name, mimeType) }) {
-                            Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.viewer_share))
-                        }
-                        Box {
-                            IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = onBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                             }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                if (ready != null) {
+                        },
+                        actions = {
+                            if (ready != null && viewModel.format == OfficeFormat.XLSX) {
+                                IconButton(onClick = onEditCells) {
+                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.sheet_edit_action))
+                                }
+                            }
+                            if (ready != null && viewModel.format == OfficeFormat.DOCX) {
+                                IconButton(onClick = onEditText) {
+                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.doc_edit_action))
+                                }
+                            }
+                            if (deck != null) {
+                                IconButton(onClick = {
+                                    slide = slide.coerceIn(0, deck.slides.lastIndex)
+                                    presenting = true
+                                }) {
+                                    Icon(Icons.Outlined.Slideshow, contentDescription = stringResource(R.string.office_present))
+                                }
+                            }
+                            if (ready != null) {
+                                IconButton(onClick = { searching = true }) {
+                                    Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.viewer_search))
+                                }
+                            }
+                            IconButton(onClick = { context.shareDocument(documentUri, name, mimeType) }) {
+                                Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.viewer_share))
+                            }
+                            Box {
+                                IconButton(onClick = { menuOpen = true }) {
+                                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    if (ready != null) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.office_save_as_pdf)) },
+                                            leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
+                                            onClick = {
+                                                menuOpen = false
+                                                webView?.let { print(context, it, name, ready.document.family) }
+                                            },
+                                        )
+                                    }
                                     DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.office_save_as_pdf)) },
-                                        leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
+                                        text = { Text(stringResource(R.string.viewer_open_with)) },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
                                         onClick = {
                                             menuOpen = false
-                                            webView?.let { print(context, it, name, ready.document.family) }
+                                            context.openWithOtherApp(documentUri, mimeType)
                                         },
                                     )
                                 }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.viewer_open_with)) },
-                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
-                                    onClick = {
-                                        menuOpen = false
-                                        context.openWithOtherApp(documentUri, mimeType)
-                                    },
-                                )
                             }
-                        }
-                    },
-                )
-            }
-        },
-    ) { padding ->
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            when (val s = state) {
-                OfficeState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                is OfficeState.Failed -> ErrorContent(s.reason, onOpenWith = { context.openWithOtherApp(documentUri, mimeType) }, onBack = onBack)
-                is OfficeState.Ready -> Column(Modifier.fillMaxSize()) {
-                    val pages = s.document.pages
-                    if (pages.size > 1) {
-                        PrimaryScrollableTabRow(selectedTabIndex = page, edgePadding = 8.dp) {
-                            pages.forEachIndexed { index, p ->
-                                Tab(
-                                    selected = index == page,
-                                    onClick = {
-                                        closeSearch()
-                                        viewModel.selectPage(index)
-                                    },
-                                    text = { Text(p.title.orEmpty(), maxLines = 1) },
-                                )
-                            }
-                        }
-                    }
-                    DocumentWebView(
-                        document = s.document,
-                        page = page,
-                        onWebView = { webView = it },
-                        onFindResult = { active, total -> matches = active to total },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        },
                     )
                 }
+            },
+        ) { padding ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
+                when (val s = state) {
+                    OfficeState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    is OfficeState.Failed -> ErrorContent(s.reason, onOpenWith = { context.openWithOtherApp(documentUri, mimeType) }, onBack = onBack)
+                    is OfficeState.Ready -> Column(Modifier.fillMaxSize()) {
+                        val pages = s.document.pages
+                        if (pages.size > 1) {
+                            PrimaryScrollableTabRow(selectedTabIndex = page, edgePadding = 8.dp) {
+                                pages.forEachIndexed { index, p ->
+                                    Tab(
+                                        selected = index == page,
+                                        onClick = {
+                                            closeSearch()
+                                            viewModel.selectPage(index)
+                                        },
+                                        text = { Text(p.title.orEmpty(), maxLines = 1) },
+                                    )
+                                }
+                            }
+                        }
+                        DocumentWebView(
+                            document = s.document,
+                            page = page,
+                            onWebView = { webView = it },
+                            onFindResult = { active, total -> matches = active to total },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                        )
+                    }
+                }
             }
+        }
+        if (presenting && ready != null && deck != null) {
+            PresentationMode(
+                document = ready.document,
+                deck = deck,
+                index = slide.coerceIn(0, deck.slides.lastIndex),
+                onIndexChange = { slide = it },
+                onClose = { presenting = false },
+            )
         }
     }
 }
@@ -312,7 +342,7 @@ private fun cssColor(color: Color): String {
 }
 
 /** Serves the converted page and its pictures; blocks every other request. */
-private class DocumentClient(
+internal class DocumentClient(
     private val page: (Int) -> String?,
     private val resource: (String) -> java.io.InputStream?,
     private val onExternalLink: (Uri) -> Unit,
@@ -374,6 +404,9 @@ private fun formatLabel(format: OfficeFormat): Int = when (format) {
     OfficeFormat.CSV -> R.string.office_format_csv
     OfficeFormat.PPTX -> R.string.office_format_pptx
     OfficeFormat.ODP -> R.string.office_format_odp
+    OfficeFormat.DOC -> R.string.office_format_doc
+    OfficeFormat.XLS -> R.string.office_format_xls
+    OfficeFormat.PPT -> R.string.office_format_ppt
     OfficeFormat.TXT -> R.string.office_format_txt
 }
 
@@ -439,7 +472,8 @@ internal fun ErrorContent(reason: OfficeException.Reason, onOpenWith: () -> Unit
         OfficeException.Reason.UNREADABLE -> R.string.viewer_error_permission
         OfficeException.Reason.NOT_FOUND -> R.string.viewer_error_not_found
         OfficeException.Reason.TOO_LARGE -> R.string.office_error_too_large
-        OfficeException.Reason.PROTECTED_OR_LEGACY -> R.string.office_error_protected
+        OfficeException.Reason.PROTECTED -> R.string.office_error_protected
+        OfficeException.Reason.UNSUPPORTED_VERSION -> R.string.office_error_old_version
         OfficeException.Reason.DAMAGED -> R.string.office_error_damaged
     }
     Column(

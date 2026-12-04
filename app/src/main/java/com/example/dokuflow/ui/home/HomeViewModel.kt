@@ -19,6 +19,10 @@ class HomeViewModel(private val library: DocumentLibrary) : ViewModel() {
         viewModelScope.launch { library.forget(file.uri) }
     }
 
+    fun toggleFavorite(file: RecentFile) {
+        viewModelScope.launch { library.toggleFavorite(file.uri) }
+    }
+
     fun clearAll() {
         viewModelScope.launch { library.forgetAll() }
     }

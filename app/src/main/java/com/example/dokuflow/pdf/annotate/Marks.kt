@@ -37,7 +37,8 @@ data class InkMark(
 
 /**
  * Typed text. [x]/[y] is the top-left corner; [width]/[height] are measured with the bundled
- * font by the UI so the box can be hit-tested without font access.
+ * font by the UI so the box can be hit-tested without font access. A [note] is drawn on a
+ * yellow card (a sticky note) that reaches [TextLayout.notePadding] beyond the text.
  */
 data class TextMark(
     override val id: Long,
@@ -49,6 +50,7 @@ data class TextMark(
     val color: Int,
     val width: Float,
     val height: Float,
+    val note: Boolean = false,
 ) : Mark {
     val lines: List<String> get() = text.lines()
 }
@@ -65,6 +67,20 @@ data class SignatureMark(
     val color: Int,
 ) : Mark
 
+/**
+ * A picture placed in a box. [path] is a private copy of the picture (JPEG or PNG) made when it
+ * was picked, so the original can go away while the user is still editing.
+ */
+data class ImageMark(
+    override val id: Long,
+    override val page: Int,
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val path: String,
+) : Mark
+
 /** A saved signature: strokes normalized to their bounding box (0..1) plus that box's aspect. */
 @Serializable
 data class Signature(val id: Long, val strokes: List<List<PagePoint>>, val aspectRatio: Float)
@@ -76,6 +92,12 @@ object TextLayout {
 
     fun baseline(mark: TextMark, line: Int): Float = mark.y + mark.size * (BASELINE + line * LINE_HEIGHT)
     fun height(lineCount: Int, size: Float): Float = size * LINE_HEIGHT * lineCount.coerceAtLeast(1)
+
+    /** Sticky note card color and border (ARGB). */
+    const val NOTE_COLOR = 0xFFFFF3A6.toInt()
+    const val NOTE_BORDER = 0xFFE3C84A.toInt()
+
+    fun notePadding(size: Float): Float = size * 0.5f
 }
 
 object Marks {
@@ -92,8 +114,12 @@ object Marks {
                 mark.points.maxOf { it.y } + half,
             )
         }
-        is TextMark -> MarkBounds(mark.x, mark.y, mark.x + mark.width, mark.y + mark.height)
+        is TextMark -> {
+            val pad = if (mark.note) TextLayout.notePadding(mark.size) else 0f
+            MarkBounds(mark.x - pad, mark.y - pad, mark.x + mark.width + pad, mark.y + mark.height + pad)
+        }
         is SignatureMark -> MarkBounds(mark.x, mark.y, mark.x + mark.width, mark.y + mark.height)
+        is ImageMark -> MarkBounds(mark.x, mark.y, mark.x + mark.width, mark.y + mark.height)
     }
 
     /** The top-most mark on [page] under [point], or null. Later marks are drawn on top. */
@@ -129,15 +155,44 @@ object Marks {
         is InkMark -> mark.copy(points = mark.points.map { PagePoint(it.x + dx, it.y + dy) })
         is TextMark -> mark.copy(x = mark.x + dx, y = mark.y + dy)
         is SignatureMark -> mark.copy(x = mark.x + dx, y = mark.y + dy)
+        is ImageMark -> mark.copy(x = mark.x + dx, y = mark.y + dy)
     }
 
-    /** Scales a signature around its center, keeping it between [minWidth] and [maxWidth]. */
-    fun scaleSignature(mark: SignatureMark, factor: Float, minWidth: Float, maxWidth: Float): SignatureMark {
-        val width = (mark.width * factor).coerceIn(minWidth, max(minWidth, maxWidth))
-        val height = width * mark.height / mark.width
-        val cx = mark.x + mark.width / 2
-        val cy = mark.y + mark.height / 2
-        return mark.copy(x = cx - width / 2, y = cy - height / 2, width = width, height = height)
+    /** Whether [scale] can resize [mark] (boxes with a fixed aspect: signatures and pictures). */
+    fun isScalable(mark: Mark) = mark is SignatureMark || mark is ImageMark
+
+    /**
+     * Scales a signature or picture around its center, keeping its width between [minWidth] and
+     * [maxWidth] and its aspect ratio. Other marks are returned unchanged.
+     */
+    fun scale(mark: Mark, factor: Float, minWidth: Float, maxWidth: Float): Mark {
+        val b = bounds(mark)
+        if (!isScalable(mark) || b.width <= 0f) return mark
+        val width = (b.width * factor).coerceIn(minWidth, max(minWidth, maxWidth))
+        val height = width * b.height / b.width
+        val x = b.left + b.width / 2 - width / 2
+        val y = b.top + b.height / 2 - height / 2
+        return when (mark) {
+            is SignatureMark -> mark.copy(x = x, y = y, width = width, height = height)
+            is ImageMark -> mark.copy(x = x, y = y, width = width, height = height)
+            else -> mark
+        }
+    }
+
+    /**
+     * A box of [aspectRatio] (width / height) centered on a page of [pageWidth] x [pageHeight],
+     * at most [maxWidthShare] of the page width and [maxHeightShare] of its height.
+     */
+    fun centeredBox(aspectRatio: Float, pageWidth: Float, pageHeight: Float, maxWidthShare: Float, maxHeightShare: Float): MarkBounds {
+        var width = pageWidth * maxWidthShare
+        var height = width / aspectRatio
+        if (height > pageHeight * maxHeightShare) {
+            height = pageHeight * maxHeightShare
+            width = height * aspectRatio
+        }
+        val left = (pageWidth - width) / 2
+        val top = (pageHeight - height) / 2
+        return MarkBounds(left, top, left + width, top + height)
     }
 
     /**

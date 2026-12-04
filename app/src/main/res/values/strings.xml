@@ -16,7 +16,13 @@
     <string name="home_empty_body">Open a PDF, Word, Excel, PowerPoint or OpenDocument file from your phone, or choose DokuFlow when opening one from another app.</string>
     <string name="home_remove_from_recents">Remove from list</string>
     <string name="home_clear_recents_title">Clear recent documents?</string>
-    <string name="home_clear_recents_body">The files themselves are not deleted. Only the list in DokuFlow is cleared.</string>
+    <string name="home_clear_recents_body">The files themselves are not deleted. Only the list in DokuFlow is cleared; favorites stay.</string>
+    <string name="home_filter_all">All</string>
+    <string name="home_filter_favorites">Favorites</string>
+    <string name="home_favorites_empty">No favorites yet. Use the menu next to a document, or the star in the viewer, to add one.</string>
+    <string name="action_add_favorite">Add to favorites</string>
+    <string name="action_remove_favorite">Remove from favorites</string>
+    <string name="favorite_label">Favorite</string>
     <string name="home_clear_recents_confirm">Clear</string>
     <string name="recent_page_progress">Page %1$d of %2$d</string>
     <string name="home_open_failed">This file could not be opened.</string>
@@ -24,6 +30,7 @@
     <!-- Viewer -->
     <string name="viewer_search">Search</string>
     <string name="viewer_share">Share</string>
+    <string name="viewer_print">Print</string>
     <string name="viewer_share_via">Share PDF</string>
     <string name="viewer_share_document">Share document</string>
     <string name="viewer_open_with">Open with another app</string>
@@ -190,6 +197,10 @@
     <string name="annotate_tool_eraser">Eraser</string>
     <string name="annotate_tool_select">Move</string>
     <string name="annotate_tool_sign">Sign</string>
+    <string name="annotate_tool_image">Image</string>
+    <string name="annotate_image_failed">This picture could not be opened.</string>
+    <string name="annotate_straight">Straight</string>
+    <string name="annotate_note_style">Sticky note</string>
     <string name="annotate_width_thin">Thin</string>
     <string name="annotate_width_medium">Medium</string>
     <string name="annotate_width_thick">Thick</string>
@@ -219,7 +230,11 @@
     <string name="annotate_signature_use">Use signature</string>
 
     <!-- Office preview -->
-    <string name="office_save_as_pdf">Save as PDF</string>
+    <string name="office_save_as_pdf">Print or save as PDF</string>
+    <string name="office_present">Present</string>
+    <string name="office_present_hint">Presentation. Tap or swipe to change slides.</string>
+    <string name="office_present_counter">%1$d / %2$d</string>
+    <string name="office_present_exit">Exit presentation</string>
     <string name="office_search_hint">Find in document</string>
     <string name="office_search_none">No matches</string>
     <string name="office_search_count">%1$d of %2$d</string>
@@ -228,7 +243,8 @@
     <string name="office_close_search">Close search</string>
     <string name="office_error_title">Can\'t show this document</string>
     <string name="office_error_too_large">The document is too large to preview on this device.</string>
-    <string name="office_error_protected">This file is password protected or uses an older format (.doc, .xls, .ppt) that DokuFlow can\'t preview yet.</string>
+    <string name="office_error_protected">This file is password protected. DokuFlow can\'t open password protected Office files yet.</string>
+    <string name="office_error_old_version">This file was saved by a very old Office version (before Office 97) that DokuFlow can\'t show.</string>
     <string name="office_error_damaged">The file may be damaged, or its content doesn\'t match its type.</string>
     <string name="office_label_image">Image</string>
     <string name="office_label_chart">Chart</string>
@@ -244,6 +260,9 @@
     <string name="office_format_csv">CSV table</string>
     <string name="office_format_pptx">PowerPoint presentation</string>
     <string name="office_format_odp">OpenDocument presentation</string>
+    <string name="office_format_doc">Word 97-2003 document</string>
+    <string name="office_format_xls">Excel 97-2003 workbook</string>
+    <string name="office_format_ppt">PowerPoint 97-2003 presentation</string>
     <string name="office_format_txt">Text file</string>
 
     <!-- Spreadsheet cell editing -->
@@ -272,6 +291,21 @@
     <string name="sheet_edit_discard">Discard</string>
     <string name="sheet_edit_keep">Keep editing</string>
     <string name="sheet_edit_output_name">%1$s (edited)</string>
+    <string name="doc_edit_action">Edit text</string>
+    <string name="doc_edit_title">Edit text</string>
+    <plurals name="doc_edit_changes">
+        <item quantity="one">%d paragraph changed</item>
+        <item quantity="other">%d paragraphs changed</item>
+    </plurals>
+    <string name="doc_edit_note">Tap text to change it. Select words to make them bold, italic or underlined. Paragraphs with a lock hold links, fields or pictures and stay as they are. Changes are saved to a new copy.</string>
+    <string name="doc_edit_truncated">This document is very long. Only the first part can be edited here.</string>
+    <string name="doc_edit_empty">This document has no text that can be edited here.</string>
+    <string name="doc_edit_tap_hint">Tap text to edit it</string>
+    <string name="doc_edit_bold">Bold</string>
+    <string name="doc_edit_italic">Italic</string>
+    <string name="doc_edit_underline">Underline</string>
+    <string name="doc_edit_locked">Can\'t be edited here</string>
+    <string name="doc_edit_locked_content">Picture or other content</string>
 
     <!-- PDF tools (v0.5) -->
     <string name="tool_compress_title">Compress PDF</string>

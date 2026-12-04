@@ -43,12 +43,13 @@ class RecentFilesRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { prefs -> prefs[KEY] = encode(RecentFiles.remove(decode(prefs[KEY]), uri)) }
     }
 
-    /** Clears the list and returns what was in it. */
+    /** Removes every entry that is not a favorite and returns what was removed. */
     suspend fun clear(): List<RecentFile> {
         var removed = emptyList<RecentFile>()
         dataStore.edit { prefs ->
-            removed = decode(prefs[KEY])
-            prefs.remove(KEY)
+            val (favorites, others) = decode(prefs[KEY]).partition { it.favorite }
+            removed = others
+            if (favorites.isEmpty()) prefs.remove(KEY) else prefs[KEY] = encode(favorites)
         }
         return removed
     }

@@ -1,13 +1,17 @@
 package com.example.dokuflow.ui.annotate
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.util.SizeF
+import android.widget.Toast
 import androidx.lifecycle.viewModelScope
 import com.example.dokuflow.R
 import com.example.dokuflow.data.OutputStore
 import com.example.dokuflow.data.SignatureRepository
 import com.example.dokuflow.pdf.PdfToolbox
+import com.example.dokuflow.pdf.annotate.ImageMark
 import com.example.dokuflow.pdf.annotate.InkMark
 import com.example.dokuflow.pdf.annotate.Mark
 import com.example.dokuflow.pdf.annotate.MarkHistory
@@ -20,6 +24,8 @@ import com.example.dokuflow.ui.tools.common.ToolViewModel
 import com.example.dokuflow.ui.tools.organize.SourceState
 import com.example.dokuflow.ui.tools.organize.openThumbnails
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +34,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import kotlin.math.max
 
 enum class AnnotateTool { SELECT, PEN, HIGHLIGHTER, TEXT, ERASER }
 
@@ -43,6 +53,12 @@ data class AnnotateUiState(
     val textColor: Int = PEN_COLORS[0],
     val textSize: Float = TEXT_SIZES[1],
     val signatureColor: Int = PEN_COLORS[0],
+    /** Pen and highlighter draw straight lines (for underlining or striking through text). */
+    val straight: Boolean = false,
+    /** New text is placed as a sticky note (text on a yellow card). */
+    val textNote: Boolean = false,
+    /** A picked picture is being prepared. */
+    val loadingImage: Boolean = false,
     val selectedId: Long? = null,
 )
 
@@ -121,6 +137,7 @@ class AnnotateViewModel(
     fun setPenWidth(width: Float) = _state.update { it.copy(penWidth = width) }
     fun setHighlighterColor(color: Int) = _state.update { it.copy(highlighterColor = color) }
     fun setSignatureColor(color: Int) = _state.update { it.copy(signatureColor = color) }
+    fun setStraight(straight: Boolean) = _state.update { it.copy(straight = straight) }
 
     fun select(id: Long?) = _state.update { it.copy(selectedId = id) }
 
@@ -141,21 +158,82 @@ class AnnotateViewModel(
         )
     }
 
-    fun addText(at: PagePoint, text: String, size: Float, color: Int, width: Float, height: Float) {
+    fun addText(at: PagePoint, text: String, size: Float, color: Int, width: Float, height: Float, note: Boolean) {
         if (text.isBlank()) return
         val s = _state.value
-        val mark = TextMark(nextId++, s.page, at.x, at.y, text.trimEnd(), size, color, width, height)
+        val mark = TextMark(nextId++, s.page, at.x, at.y, text.trimEnd(), size, color, width, height, note)
         push(marks + keepOnPage(mark))
-        _state.update { it.copy(textColor = color, textSize = size) }
+        _state.update { it.copy(textColor = color, textSize = size, textNote = note) }
     }
 
-    fun updateText(id: Long, text: String, size: Float, color: Int, width: Float, height: Float) {
+    fun updateText(id: Long, text: String, size: Float, color: Int, width: Float, height: Float, note: Boolean) {
         if (text.isBlank()) {
             delete(id)
             return
         }
-        push(marks.map { if (it.id == id && it is TextMark) keepOnPage(it.copy(text = text.trimEnd(), size = size, color = color, width = width, height = height)) else it })
-        _state.update { it.copy(textColor = color, textSize = size) }
+        push(
+            marks.map {
+                if (it.id == id && it is TextMark) {
+                    keepOnPage(it.copy(text = text.trimEnd(), size = size, color = color, width = width, height = height, note = note))
+                } else {
+                    it
+                }
+            },
+        )
+        _state.update { it.copy(textColor = color, textSize = size, textNote = note) }
+    }
+
+    /**
+     * Copies the picture at [image] (scaled down, upright) into private storage and places it in
+     * the middle of the current page, selected so it can be moved and resized.
+     */
+    fun placeImage(image: Uri) {
+        val s = _state.value
+        val page = s.pageSize ?: return
+        if (s.loadingImage) return
+        _state.update { it.copy(loadingImage = true) }
+        viewModelScope.launch {
+            val copy = withContext(Dispatchers.IO) { runCatching { copyImage(image) }.getOrNull() }
+            _state.update { it.copy(loadingImage = false) }
+            if (copy == null) {
+                Toast.makeText(context, R.string.annotate_image_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val (path, aspect) = copy
+            val box = Marks.centeredBox(aspect, page.width, page.height, maxWidthShare = 0.6f, maxHeightShare = 0.5f)
+            val mark = ImageMark(nextId++, s.page, box.left, box.top, box.width, box.height, path)
+            push(marks + mark)
+            _state.update { it.copy(tool = AnnotateTool.SELECT, selectedId = mark.id) }
+        }
+    }
+
+    /** This editor's own folder, so another editor's cleanup never touches its pictures. */
+    private val imageDir = File(File(context.cacheDir, "annotate-images"), UUID.randomUUID().toString())
+
+    /** Returns the copy's path and aspect ratio. Pictures with transparency stay PNG. */
+    private fun copyImage(uri: Uri): Pair<String, Float> {
+        val source = ImageDecoder.createSource(context.contentResolver, uri)
+        // ImageDecoder applies EXIF rotation, so phone photos come out upright.
+        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val longSide = max(info.size.width, info.size.height)
+            if (longSide > MAX_IMAGE_SIDE) {
+                val scale = MAX_IMAGE_SIDE.toFloat() / longSide
+                decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+            }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        try {
+            val png = bitmap.hasAlpha()
+            imageDir.mkdirs()
+            val file = File(imageDir, "${UUID.randomUUID()}.${if (png) "png" else "jpg"}")
+            file.outputStream().use { out ->
+                val format = if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+                if (!bitmap.compress(format, JPEG_QUALITY, out)) throw IOException("Could not encode picture")
+            }
+            return file.absolutePath to bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     /** Places [signature] in the middle of the current page and selects it for moving. */
@@ -202,15 +280,7 @@ class AnnotateViewModel(
     fun scaleSelected(factor: Float) {
         val id = _state.value.selectedId ?: return
         val page = _state.value.pageSize ?: return
-        push(
-            marks.map {
-                if (it.id == id && it is SignatureMark) {
-                    keepOnPage(Marks.scaleSignature(it, factor, minWidth = 24f, maxWidth = page.width))
-                } else {
-                    it
-                }
-            },
-        )
+        push(marks.map { if (it.id == id && Marks.isScalable(it)) keepOnPage(Marks.scale(it, factor, minWidth = 24f, maxWidth = page.width)) else it })
     }
 
     fun deleteSelected() {
@@ -283,5 +353,14 @@ class AnnotateViewModel(
     override fun onCleared() {
         val state = _source.value
         if (state is SourceState.Ready) applicationScope.launch { state.thumbnails.close() }
+        // Picture copies are only needed while editing (a save runs in viewModelScope and is
+        // cancelled together with it).
+        val dir = imageDir
+        applicationScope.launch(Dispatchers.IO) { dir.deleteRecursively() }
+    }
+
+    private companion object {
+        const val MAX_IMAGE_SIDE = 2000
+        const val JPEG_QUALITY = 88
     }
 }

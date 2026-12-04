@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
  *   temporary grant.
  * @property lastPage zero-based page the user was reading when they left the document.
  * @property bookmarks zero-based pages the user bookmarked, ascending.
+ * @property favorite starred by the user: shown under Favorites and never dropped from the list
+ *   automatically.
  * @property mimeType type reported by the provider when the file was opened; with [name] it
  *   decides which viewer opens the file.
  */
@@ -25,4 +27,5 @@ data class RecentFile(
     val pageCount: Int? = null,
     val bookmarks: List<Int> = emptyList(),
     val mimeType: String? = null,
+    val favorite: Boolean = false,
 )

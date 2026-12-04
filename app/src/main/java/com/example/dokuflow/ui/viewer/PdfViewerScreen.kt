@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.StarOutline
+import com.example.dokuflow.util.printPdf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -260,6 +264,24 @@ fun PdfViewerScreen(
                                     onClick = {
                                         menuOpen = false
                                         showTools = true
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (state.favorite) R.string.action_remove_favorite else R.string.action_add_favorite)) },
+                                    leadingIcon = { Icon(if (state.favorite) Icons.Filled.Star else Icons.Outlined.StarOutline, contentDescription = null) },
+                                    enabled = state.error == null,
+                                    onClick = {
+                                        menuOpen = false
+                                        viewModel.toggleFavorite()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.viewer_print)) },
+                                    leadingIcon = { Icon(Icons.Outlined.Print, contentDescription = null) },
+                                    enabled = state.pageCount > 0 && state.error == null,
+                                    onClick = {
+                                        menuOpen = false
+                                        context.printPdf(documentUri, name)
                                     },
                                 )
                                 DropdownMenuItem(

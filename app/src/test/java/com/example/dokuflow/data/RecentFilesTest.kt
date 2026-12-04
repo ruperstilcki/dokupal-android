@@ -50,6 +50,23 @@ class RecentFilesTest {
     }
 
     @Test
+    fun upsert_neverEvictsFavorites() {
+        val oldFavorite = file(1).copy(favorite = true)
+        val current = (listOf(oldFavorite) + (2..5).map { file(it) }).sortedByDescending { it.lastOpened }
+        val result = RecentFiles.upsert(current, file(6), maxEntries = 4)
+        assertTrue(result.files.any { it.uri == "content://docs/1" })
+        assertEquals(listOf("content://docs/2"), result.evicted.map { it.uri })
+        assertEquals(5, result.files.size)
+    }
+
+    @Test
+    fun upsert_keepsFavoriteFlagWhenReopened() {
+        val existing = file(1).copy(favorite = true)
+        assertTrue(RecentFiles.upsert(listOf(existing), file(1, opened = 9)).files.single().favorite)
+        assertTrue(RecentFiles.toggleFavorite(file(2)).favorite)
+    }
+
+    @Test
     fun remove_dropsOnlyMatchingUri() {
         val result = RecentFiles.remove(listOf(file(1), file(2)), "content://docs/1")
         assertEquals(listOf("content://docs/2"), result.map { it.uri })

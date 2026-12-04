@@ -22,6 +22,8 @@ import com.example.dokuflow.data.RecentFile
 import com.example.dokuflow.office.OfficeFormat
 import com.example.dokuflow.ui.office.OfficeViewModel
 import com.example.dokuflow.ui.office.OfficeViewerScreen
+import com.example.dokuflow.ui.office.DocEditorScreen
+import com.example.dokuflow.ui.office.DocEditorViewModel
 import com.example.dokuflow.ui.office.SheetEditorScreen
 import com.example.dokuflow.ui.office.SheetEditorViewModel
 import com.example.dokuflow.ui.annotate.AnnotateScreen
@@ -73,6 +75,9 @@ data class OfficeRoute(val uri: String, val name: String, val format: String)
 
 @Serializable
 data class SheetEditRoute(val uri: String, val name: String)
+
+@Serializable
+data class DocEditRoute(val uri: String, val name: String)
 
 @Serializable
 data object SettingsRoute
@@ -195,6 +200,19 @@ fun AppNavHost(container: AppContainer, incomingDocuments: Flow<Uri>) {
                 },
                 onBack = dropUnlessResumed { navController.popBackStack() },
                 onEditCells = dropUnlessResumed { navController.navigate(SheetEditRoute(route.uri, route.name)) },
+                onEditText = dropUnlessResumed { navController.navigate(DocEditRoute(route.uri, route.name)) },
+            )
+        }
+        composable<DocEditRoute> { entry ->
+            val route = entry.toRoute<DocEditRoute>()
+            DocEditorScreen(
+                uri = route.uri,
+                name = route.name,
+                viewModel = viewModel {
+                    DocEditorViewModel(container.application, route.uri.toUri(), route.name, container.officeRenderer, container.output)
+                },
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenResult = { openDocument(it.uri) },
             )
         }
         composable<SheetEditRoute> { entry ->

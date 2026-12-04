@@ -1,6 +1,5 @@
 package com.example.dokuflow.office
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -32,10 +31,6 @@ class SampleDocumentsTest {
                 OfficeConversion.convert(copy, file.name, hint, OfficeLabels(), Locale.US)
             } catch (e: OfficeException) {
                 copy.delete()
-                if (file.extension.lowercase() in setOf("doc", "xls", "ppt")) {
-                    assertEquals(OfficeException.Reason.PROTECTED_OR_LEGACY, e.reason)
-                    continue
-                }
                 throw AssertionError("${file.name}: ${e.reason}", e.cause ?: e)
             }
             document.use { doc ->

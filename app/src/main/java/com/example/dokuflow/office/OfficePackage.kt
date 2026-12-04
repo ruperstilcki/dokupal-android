@@ -1,7 +1,6 @@
 package com.example.dokuflow.office
 
 import org.xmlpull.v1.XmlPullParser
-import java.io.Closeable
 import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
@@ -16,7 +15,7 @@ internal data class Relationship(val id: String, val type: String, val target: S
  * Read access to the parts of a zip-based document (OOXML or OpenDocument). Every read is capped
  * so a "zip bomb" cannot exhaust memory or storage.
  */
-internal class OfficePackage(file: File) : Closeable {
+internal class OfficePackage(file: File) : DocumentResources {
     private val zip = ZipFile(file)
     private val relationshipCache = HashMap<String, Map<String, Relationship>>()
 
@@ -57,6 +56,8 @@ internal class OfficePackage(file: File) : Closeable {
 
     fun relationshipsOfType(part: String, typeSuffix: String): List<Relationship> =
         relationships(part).values.filter { it.type.endsWith("/$typeSuffix") }
+
+    override fun openImage(path: String): InputStream? = open(path, MAX_IMAGE_BYTES)
 
     override fun close() = zip.close()
 

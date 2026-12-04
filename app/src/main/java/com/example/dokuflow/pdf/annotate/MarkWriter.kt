@@ -5,6 +5,7 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
 import com.tom_roush.pdfbox.pdmodel.graphics.blend.BlendMode
+import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
 import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import com.tom_roush.pdfbox.util.Matrix
 import java.io.InputStream
@@ -13,9 +14,15 @@ import java.io.InputStream
  * Draws marks into page content ("flattened"), so they look the same in every PDF reader.
  * The original page content is left untouched; marks are appended on top of it.
  */
-class MarkWriter(private val openFont: () -> InputStream) {
+class MarkWriter(
+    private val openFont: () -> InputStream,
+    private val loadImage: (PDDocument, String) -> PDImageXObject = { _, _ -> error("No image loader") },
+) {
 
     private var font: PDType0Font? = null
+
+    /** A picture placed several times is stored in the file once. */
+    private val images = HashMap<String, PDImageXObject>()
 
     fun draw(document: PDDocument, marks: List<Mark>) {
         for ((pageIndex, pageMarks) in marks.groupBy { it.page }.toSortedMap()) {
@@ -33,6 +40,10 @@ class MarkWriter(private val openFont: () -> InputStream) {
                         is InkMark -> drawInk(cs, mark, displayHeight)
                         is TextMark -> drawText(document, cs, mark, displayHeight)
                         is SignatureMark -> drawSignature(cs, mark, displayHeight)
+                        is ImageMark -> {
+                            val image = images.getOrPut(mark.path) { loadImage(document, mark.path) }
+                            cs.drawImage(image, mark.x, displayHeight - mark.y - mark.height, mark.width, mark.height)
+                        }
                     }
                 }
                 cs.restoreGraphicsState()
@@ -82,6 +93,16 @@ class MarkWriter(private val openFont: () -> InputStream) {
 
     private fun drawText(document: PDDocument, cs: PDPageContentStream, mark: TextMark, pageHeight: Float) {
         val font = font ?: openFont().use { PDType0Font.load(document, it, true) }.also { font = it }
+        if (mark.note) {
+            val b = Marks.bounds(mark)
+            cs.saveGraphicsState()
+            cs.setNonStrokingColor(red(TextLayout.NOTE_COLOR), green(TextLayout.NOTE_COLOR), blue(TextLayout.NOTE_COLOR))
+            cs.setStrokingColor(red(TextLayout.NOTE_BORDER), green(TextLayout.NOTE_BORDER), blue(TextLayout.NOTE_BORDER))
+            cs.setLineWidth(NOTE_BORDER_WIDTH)
+            cs.addRect(b.left, pageHeight - b.bottom, b.width, b.height)
+            cs.fillAndStroke()
+            cs.restoreGraphicsState()
+        }
         cs.beginText()
         cs.setFont(font, mark.size)
         cs.setNonStrokingColor(red(mark.color), green(mark.color), blue(mark.color))
@@ -101,6 +122,7 @@ class MarkWriter(private val openFont: () -> InputStream) {
 
     companion object {
         const val HIGHLIGHTER_ALPHA = 0.4f
+        const val NOTE_BORDER_WIDTH = 0.75f
         private const val ROUND = 1
     }
 }

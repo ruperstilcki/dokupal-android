@@ -15,11 +15,25 @@ import java.util.Locale
 import java.util.zip.ZipException
 
 class OfficeException(val reason: Reason, cause: Throwable? = null) : IOException(reason.name, cause) {
-    enum class Reason { UNREADABLE, NOT_FOUND, TOO_LARGE, PROTECTED_OR_LEGACY, DAMAGED }
+    enum class Reason { UNREADABLE, NOT_FOUND, TOO_LARGE, PROTECTED, UNSUPPORTED_VERSION, DAMAGED }
+}
+
+/** Pictures of an open document, served to the viewer by path. */
+internal interface DocumentResources : Closeable {
+    fun openImage(path: String): InputStream?
 }
 
 /** One screen of a converted document: the whole document, or one sheet of a workbook. */
-data class HtmlPage(val title: String?, val html: String, val truncated: Boolean)
+data class HtmlPage(val title: String?, val html: String, val truncated: Boolean, val deck: SlideDeck? = null)
+
+/** The slides of a presentation one by one, for showing them full screen. */
+class SlideDeck(val width: Float, val height: Float, val slides: List<String>) {
+    /** A page with only slide [index], centered on black and scaled to fit a view of the given aspect ratio. */
+    fun page(index: Int, viewAspect: Float): String? {
+        val slide = slides.getOrNull(index) ?: return null
+        return OfficeHtml.presentation(slide, width, height, viewAspect)
+    }
+}
 
 /**
  * A converted document. Holds the copied file open so the viewer can load its pictures; close it
@@ -28,16 +42,19 @@ data class HtmlPage(val title: String?, val html: String, val truncated: Boolean
 class RenderedDocument internal constructor(
     val format: OfficeFormat,
     val pages: List<HtmlPage>,
-    private val resources: OfficePackage?,
+    private val resources: DocumentResources?,
     private val tempFile: File,
 ) : Closeable {
     val family: DocumentFamily get() = format.family
+
+    /** Set for presentations. */
+    val deck: SlideDeck? = pages.firstNotNullOfOrNull { it.deck }
 
     /** An image of the document for the viewer; anything that is not a displayable image is refused. */
     fun openResource(path: String): InputStream? {
         if (!isDisplayableImage(path)) return null
         return try {
-            resources?.open(path, OfficePackage.MAX_IMAGE_BYTES)
+            resources?.openImage(path)
         } catch (_: IOException) {
             null
         } catch (_: IllegalStateException) {
@@ -133,18 +150,24 @@ internal object OfficeConversion {
      * Every failure is reported as an [OfficeException].
      */
     fun convert(file: File, displayName: String, hint: OfficeFormat, labels: OfficeLabels, locale: Locale): RenderedDocument {
-        var pkg: OfficePackage? = null
+        var pkg: DocumentResources? = null
         try {
             val format = sniff(file, hint)
             val pages: List<HtmlPage> = when (format) {
+                OfficeFormat.DOC, OfficeFormat.XLS, OfficeFormat.PPT -> {
+                    val (pages, images) = convertLegacy(CompoundFile.open(file), format, displayName, labels, locale)
+                    pkg = MemoryResources(images)
+                    pages
+                }
                 OfficeFormat.TXT -> listOf(page(displayName, TextConverters.plainText(file, labels), labels))
                 OfficeFormat.CSV -> {
                     val sheet = TextConverters.csv(file, displayName, labels)
                     listOf(HtmlPage(null, OfficeHtml.sheet(sheet.body, displayName), sheet.truncated))
                 }
                 else -> {
-                    pkg = openPackage(file)
-                    convert(pkg, format, displayName, labels, locale)
+                    val zip = openPackage(file)
+                    pkg = zip
+                    convert(zip, format, displayName, labels, locale)
                 }
             }
             return RenderedDocument(format, pages, pkg, file)
@@ -164,6 +187,35 @@ internal object OfficeConversion {
         }
     }
 
+    private fun convertLegacy(
+        cfb: CompoundFile,
+        format: OfficeFormat,
+        title: String,
+        labels: OfficeLabels,
+        locale: Locale,
+    ): Pair<List<HtmlPage>, Map<String, ByteArray>> = when (format) {
+        OfficeFormat.DOC -> {
+            val converter = DocConverter(cfb, labels)
+            listOf(page(title, converter.convert(), labels)) to converter.images
+        }
+        OfficeFormat.XLS -> sheetPages(XlsConverter(cfb, labels, locale).convert(), title, labels) to emptyMap()
+        OfficeFormat.PPT -> {
+            val converter = PptConverter(cfb, labels)
+            listOf(slidePage(converter.convert(), title, labels)) to converter.images
+        }
+        else -> error("not a legacy format")
+    }
+
+    private fun sheetPages(sheets: List<ConvertedSheet>, title: String, labels: OfficeLabels): List<HtmlPage> =
+        sheets.map { HtmlPage(it.name, OfficeHtml.sheet(it.body, it.name), it.truncated) }
+            .ifEmpty { listOf(HtmlPage(null, OfficeHtml.sheet("<div class=\"empty\">${escapeHtml(labels.emptySheet)}</div>", title), false)) }
+
+    private fun slidePage(slides: ConvertedSlides, title: String, labels: OfficeLabels): HtmlPage {
+        val body = (if (slides.truncated) "<div class=\"note\">${escapeHtml(labels.truncated)}</div>" else "") + slides.body
+        val deck = SlideDeck(slides.width, slides.height, SLIDE.findAll(slides.body).map { it.value }.toList())
+        return HtmlPage(null, OfficeHtml.slides(body, title, slides.width, slides.height), slides.truncated, deck)
+    }
+
     private fun page(title: String, doc: ConvertedDocument, labels: OfficeLabels): HtmlPage {
         val body = (if (doc.truncated) "<div class=\"note\">${escapeHtml(labels.truncated)}</div>" else "") + doc.body
         return HtmlPage(null, OfficeHtml.document(body, title), doc.truncated)
@@ -180,22 +232,23 @@ internal object OfficeConversion {
         OfficeFormat.ODT -> listOf(page(title, OdtConverter(pkg, labels).convert(), labels))
         OfficeFormat.XLSX, OfficeFormat.ODS -> {
             val sheets = if (format == OfficeFormat.XLSX) XlsxConverter(pkg, labels, locale).convert() else OdsConverter(pkg, labels).convert()
-            sheets.map { HtmlPage(it.name, OfficeHtml.sheet(it.body, it.name), it.truncated) }
-                .ifEmpty { listOf(HtmlPage(null, OfficeHtml.sheet("<div class=\"empty\">${escapeHtml(labels.emptySheet)}</div>", title), false)) }
+            sheetPages(sheets, title, labels)
         }
         OfficeFormat.PPTX, OfficeFormat.ODP -> {
             val slides = if (format == OfficeFormat.PPTX) PptxConverter(pkg, labels).convert() else OdpConverter(pkg, labels).convert()
-            val body = (if (slides.truncated) "<div class=\"note\">${escapeHtml(labels.truncated)}</div>" else "") + slides.body
-            listOf(HtmlPage(null, OfficeHtml.slides(body, title, slides.width, slides.height), slides.truncated))
+            listOf(slidePage(slides, title, labels))
         }
-        OfficeFormat.TXT, OfficeFormat.CSV -> error("not a package format")
+        else -> error("not a package format")
     }
+
+    /** Converters escape all text, so a slide's markup cannot contain its own end tag. */
+    private val SLIDE = Regex("<section class=\"slide\".*?</section>", RegexOption.DOT_MATCHES_ALL)
 
     /** Trusts the file content over its name: a ".docx" may really be an ODF file, or encrypted. */
     fun sniff(file: File, hint: OfficeFormat): OfficeFormat {
         val head = ByteArray(8)
         val read = file.inputStream().use { it.read(head) }
-        if (read >= 8 && head.contentEquals(OLE_SIGNATURE)) throw OfficeException(OfficeException.Reason.PROTECTED_OR_LEGACY)
+        if (read >= 8 && CompoundFile.isCompoundFile(head)) return sniffCompound(CompoundFile.open(file))
         val isZip = read >= 4 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()
         if (!isZip) {
             return when (hint) {
@@ -224,11 +277,18 @@ internal object OfficeConversion {
         }
     }
 
+    /** A legacy binary file, or an OOXML file encrypted with a password (also an OLE2 container). */
+    private fun sniffCompound(cfb: CompoundFile): OfficeFormat = when {
+        cfb.has("EncryptedPackage") || cfb.has("EncryptionInfo") -> throw OfficeException(OfficeException.Reason.PROTECTED)
+        cfb.has("WordDocument") -> OfficeFormat.DOC
+        cfb.has("Workbook") || cfb.has("Book") -> OfficeFormat.XLS
+        cfb.has("PowerPoint Document") || cfb.has("PP40") -> OfficeFormat.PPT
+        else -> throw OfficeException(OfficeException.Reason.UNSUPPORTED_VERSION)
+    }
+
     private fun openPackage(file: File): OfficePackage = try {
         OfficePackage(file)
     } catch (e: ZipException) {
         throw OfficeException(OfficeException.Reason.DAMAGED, e)
     }
-
-    private val OLE_SIGNATURE = byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte(), 0xA1.toByte(), 0xB1.toByte(), 0x1A, 0xE1.toByte())
 }

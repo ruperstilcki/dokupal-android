@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -78,6 +79,8 @@ import com.example.dokuflow.ui.theme.TextBlue
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Slideshow
 import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.History
@@ -210,6 +213,7 @@ fun HomeScreen(
                 contentPadding = padding,
                 onOpen = onOpenRecent,
                 onRemove = viewModel::remove,
+                onToggleFavorite = viewModel::toggleFavorite,
                 onClearAll = { showClearDialog = true },
             )
         }
@@ -298,9 +302,13 @@ private fun RecentList(
     contentPadding: PaddingValues,
     onOpen: (RecentFile) -> Unit,
     onRemove: (RecentFile) -> Unit,
+    onToggleFavorite: (RecentFile) -> Unit,
     onClearAll: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    val hasFavorites = files.any { it.favorite }
+    val shown = if (favoritesOnly) files.filter { it.favorite } else files
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -318,20 +326,47 @@ private fun RecentList(
                     .padding(start = 16.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(R.string.home_recent_header),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onClearAll) { Text(stringResource(R.string.home_clear_recents)) }
+                if (hasFavorites || favoritesOnly) {
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = !favoritesOnly,
+                            onClick = { favoritesOnly = false },
+                            label = { Text(stringResource(R.string.home_filter_all)) },
+                        )
+                        FilterChip(
+                            selected = favoritesOnly,
+                            onClick = { favoritesOnly = true },
+                            label = { Text(stringResource(R.string.home_filter_favorites)) },
+                            leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                        )
+                    }
+                } else {
+                    Text(
+                        stringResource(R.string.home_recent_header),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (!favoritesOnly) TextButton(onClick = onClearAll) { Text(stringResource(R.string.home_clear_recents)) }
             }
         }
-        items(files, key = { it.uri }) { file ->
+        if (shown.isEmpty()) {
+            item(key = "no-favorites") {
+                Text(
+                    stringResource(R.string.home_favorites_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                )
+            }
+        }
+        items(shown, key = { it.uri }) { file ->
             RecentFileRow(
                 file = file,
                 onClick = { onOpen(file) },
                 onRemove = { onRemove(file) },
+                onToggleFavorite = { onToggleFavorite(file) },
                 modifier = Modifier.animateItem(),
             )
         }
@@ -343,6 +378,7 @@ private fun RecentFileRow(
     file: RecentFile,
     onClick: () -> Unit,
     onRemove: () -> Unit,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -372,19 +408,37 @@ private fun RecentFileRow(
         headlineContent = { Text(file.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = {
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.home_remove_from_recents)) },
-                        leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-                        onClick = {
-                            menuOpen = false
-                            onRemove()
-                        },
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (file.favorite) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = stringResource(R.string.favorite_label),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
                     )
+                }
+                Box {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (file.favorite) R.string.action_remove_favorite else R.string.action_add_favorite)) },
+                            leadingIcon = { Icon(if (file.favorite) Icons.Outlined.StarOutline else Icons.Filled.Star, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                onToggleFavorite()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.home_remove_from_recents)) },
+                            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                onRemove()
+                            },
+                        )
+                    }
                 }
             }
         },

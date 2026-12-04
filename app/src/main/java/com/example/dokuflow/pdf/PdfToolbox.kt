@@ -3,6 +3,7 @@ package com.example.dokuflow.pdf
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
@@ -24,6 +25,8 @@ import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
 import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -183,7 +186,10 @@ class PdfToolbox(private val context: Context, private val output: OutputStore) 
     @SuppressLint("ResourceType") // A font resource is a plain file; reading its bytes is intended.
     suspend fun annotate(source: Uri, marks: List<Mark>, outputName: String): SavedFile = runTool {
         load(source).use { document ->
-            MarkWriter { context.resources.openRawResource(R.font.noto_sans_regular) }.draw(document, marks)
+            MarkWriter(
+                openFont = { context.resources.openRawResource(R.font.noto_sans_regular) },
+                loadImage = ::loadMarkImage,
+            ).draw(document, marks)
             save(document, outputName)
         }
     }
@@ -486,6 +492,20 @@ class PdfToolbox(private val context: Context, private val output: OutputStore) 
     private fun load(uri: Uri): PDDocument {
         val input = resolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
         return input.use { PDDocument.load(it, memorySetting()) }
+    }
+
+    /** Pictures placed while annotating were saved as JPEG (embedded as is) or PNG (keeps transparency). */
+    private fun loadMarkImage(document: PDDocument, path: String): PDImageXObject {
+        val file = File(path)
+        if (file.extension.equals("jpg", ignoreCase = true)) {
+            return file.inputStream().use { JPEGFactory.createFromStream(document, it) }
+        }
+        val bitmap = BitmapFactory.decodeFile(path) ?: throw IOException("Unreadable picture")
+        return try {
+            LosslessFactory.createFromImage(document, bitmap)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     private fun decodeImage(uri: Uri): Bitmap {

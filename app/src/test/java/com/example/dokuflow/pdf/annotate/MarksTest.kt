@@ -60,11 +60,39 @@ class MarksTest {
     @Test
     fun `scaling a signature keeps its center and is clamped`() {
         val sig = SignatureMark(1, 0, x = 100f, y = 100f, width = 100f, height = 50f, strokes = emptyList(), color = 0)
-        val bigger = Marks.scaleSignature(sig, 2f, minWidth = 20f, maxWidth = 150f)
+        val bigger = Marks.scale(sig, 2f, minWidth = 20f, maxWidth = 150f) as SignatureMark
         assertEquals(150f, bigger.width)
         assertEquals(75f, bigger.height)
         assertEquals(150f, bigger.x + bigger.width / 2)
         assertEquals(125f, bigger.y + bigger.height / 2)
+    }
+
+    @Test
+    fun `pictures move, scale and are hit like boxes`() {
+        val image = ImageMark(3, 1, x = 10f, y = 20f, width = 200f, height = 100f, path = "/tmp/a.png")
+        assertTrue(Marks.isScalable(image))
+        assertEquals(image, Marks.hitTest(listOf(image), 1, PagePoint(100f, 60f), 0f))
+        assertNull(Marks.hitTest(listOf(image), 0, PagePoint(100f, 60f), 0f))
+        val moved = Marks.moveBy(image, 5f, -5f) as ImageMark
+        assertEquals(15f to 15f, moved.x to moved.y)
+        val smaller = Marks.scale(image, 0.5f, minWidth = 24f, maxWidth = 500f) as ImageMark
+        assertEquals(100f, smaller.width)
+        assertEquals(50f, smaller.height)
+        assertEquals(110f, smaller.x + smaller.width / 2)
+        // Ink is not scalable and comes back unchanged.
+        val ink = ink(4, 0, 1f, 1f)
+        assertEquals(ink, Marks.scale(ink, 2f, 1f, 100f))
+    }
+
+    @Test
+    fun `centered box keeps the aspect ratio inside the limits`() {
+        val wide = Marks.centeredBox(4f, pageWidth = 600f, pageHeight = 800f, maxWidthShare = 0.5f, maxHeightShare = 0.5f)
+        assertEquals(300f, wide.width, 0.01f)
+        assertEquals(75f, wide.height, 0.01f)
+        assertEquals(300f, wide.left + wide.width / 2, 0.01f)
+        val tall = Marks.centeredBox(0.25f, pageWidth = 600f, pageHeight = 800f, maxWidthShare = 0.5f, maxHeightShare = 0.5f)
+        assertEquals(400f, tall.height, 0.01f)
+        assertEquals(100f, tall.width, 0.01f)
     }
 
     @Test

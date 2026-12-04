@@ -37,6 +37,7 @@ data class ViewerUiState(
     val error: ViewerError? = null,
     /** Zero-based bookmarked pages, ascending. */
     val bookmarks: List<Int> = emptyList(),
+    val favorite: Boolean = false,
 )
 
 sealed interface OutlineState {
@@ -58,7 +59,7 @@ class ViewerViewModel(
     private val state = MutableStateFlow(ViewerUiState())
 
     val uiState: StateFlow<ViewerUiState> = combine(state, settings.nightReading, library.file(uri)) { s, night, file ->
-        s.copy(nightReading = night, bookmarks = file?.bookmarks.orEmpty())
+        s.copy(nightReading = night, bookmarks = file?.bookmarks.orEmpty(), favorite = file?.favorite == true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ViewerUiState())
 
     private val _outline = MutableStateFlow<OutlineState>(OutlineState.Idle)
@@ -119,6 +120,10 @@ class ViewerViewModel(
 
     fun onPageChanged(page: Int) {
         state.update { it.copy(currentPage = page) }
+    }
+
+    fun toggleFavorite() {
+        applicationScope.launch { library.toggleFavorite(uri) }
     }
 
     fun toggleBookmark(page: Int = state.value.currentPage) {

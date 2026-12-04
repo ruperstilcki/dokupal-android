@@ -208,6 +208,18 @@ table.sheet{border-collapse:separate;border-spacing:0;font:13px/1.3 sans-serif;b
         return page(title, viewport, SLIDES_CSS + vars, body)
     }
 
+    /** One slide filling a black screen: the viewport is wide enough for the slide's height to fit too. */
+    fun presentation(slide: String, slideWidth: Float, slideHeight: Float, viewAspect: Float): String {
+        val aspect = viewAspect.coerceIn(0.2f, 5f)
+        val width = maxOf(slideWidth, slideHeight * aspect).toInt()
+        val height = (width / aspect).toInt()
+        val viewport = "width=$width, user-scalable=no"
+        // An explicit height: "100vh" is not reliable before the WebView has applied the viewport.
+        val css = ".slide{box-shadow:none;margin:0;flex:none}html,body{background:#000;height:${height}px;overflow:hidden}" +
+            "body{display:flex;align-items:center;justify-content:center}"
+        return page("", viewport, SLIDES_CSS + css, slide)
+    }
+
     /** Sets the colors around the pages to match the app theme (the pages themselves stay white). */
     fun themed(html: String, surround: String, caption: String): String =
         html.replaceFirst("</head>", "<style>:root{--surround:$surround;--caption:$caption}</style></head>")

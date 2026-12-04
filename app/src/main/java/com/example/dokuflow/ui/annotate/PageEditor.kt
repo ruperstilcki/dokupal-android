@@ -42,12 +42,27 @@ import com.example.dokuflow.pdf.annotate.Mark
 import com.example.dokuflow.pdf.annotate.Marks
 import com.example.dokuflow.pdf.annotate.PagePoint
 import com.example.dokuflow.pdf.annotate.TextMark
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Live drawing settings for the pen/highlighter. */
-data class InkStyle(val color: Int, val width: Float, val highlighter: Boolean)
+data class InkStyle(val color: Int, val width: Float, val highlighter: Boolean, val straight: Boolean = false)
+
+/** End of a straight line from [start] towards [end], snapped to horizontal/vertical when close. */
+internal fun straightEnd(start: PagePoint, end: PagePoint): PagePoint {
+    val dx = end.x - start.x
+    val dy = end.y - start.y
+    return when {
+        abs(dy) <= abs(dx) * SNAP_SLOPE -> PagePoint(end.x, start.y)
+        abs(dx) <= abs(dy) * SNAP_SLOPE -> PagePoint(start.x, end.y)
+        else -> end
+    }
+}
+
+/** About 8 degrees. */
+private const val SNAP_SLOPE = 0.14f
 
 interface PageEditorCallbacks {
     fun onInk(points: List<PagePoint>)
@@ -109,6 +124,7 @@ fun PageEditor(
     val currentFit by rememberUpdatedState(fitScale)
     val currentViewport by rememberUpdatedState(viewport)
     val currentContainer by rememberUpdatedState(container)
+    val currentStraight by rememberUpdatedState(inkStyle.straight)
 
     Canvas(
         modifier = modifier
@@ -182,7 +198,14 @@ fun PageEditor(
                         val change = pressed.first()
                         if (!moved && (change.position - down.position).getDistance() > touchSlop) moved = true
                         when (mode) {
-                            GestureMode.DRAW -> liveStroke.add(toPage(change.position))
+                            GestureMode.DRAW -> if (currentStraight) {
+                                if (moved) {
+                                    val end = straightEnd(start, toPage(change.position))
+                                    if (liveStroke.size < 2) liveStroke.add(end) else liveStroke[1] = end
+                                }
+                            } else {
+                                liveStroke.add(toPage(change.position))
+                            }
                             GestureMode.ERASE -> {
                                 val point = toPage(change.position)
                                 currentCallbacks.onErase(lastErase, point, slop, false)

@@ -51,6 +51,10 @@ class DocumentLibrary(
         repository.update(uri) { RecentFiles.toggleBookmark(it, page) }
     }
 
+    suspend fun toggleFavorite(uri: String) {
+        repository.update(uri) { RecentFiles.toggleFavorite(it) }
+    }
+
     /** Moves an existing entry to the top of the list and returns it (null if unknown). */
     suspend fun touch(uri: String): RecentFile? {
         repository.update(uri) { it.copy(lastOpened = System.currentTimeMillis()) }

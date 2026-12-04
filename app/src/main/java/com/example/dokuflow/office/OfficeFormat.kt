@@ -55,6 +55,21 @@ enum class OfficeFormat(val family: DocumentFamily, val extensions: Set<String>,
         setOf("odp", "otp"),
         setOf("application/vnd.oasis.opendocument.presentation", "application/vnd.oasis.opendocument.presentation-template"),
     ),
+    DOC(
+        DocumentFamily.TEXT,
+        setOf("doc", "dot"),
+        setOf("application/msword", "application/vnd.ms-word"),
+    ),
+    XLS(
+        DocumentFamily.SPREADSHEET,
+        setOf("xls", "xlt"),
+        setOf("application/vnd.ms-excel", "application/excel", "application/x-excel", "application/x-msexcel"),
+    ),
+    PPT(
+        DocumentFamily.PRESENTATION,
+        setOf("ppt", "pps", "pot"),
+        setOf("application/vnd.ms-powerpoint", "application/mspowerpoint", "application/powerpoint", "application/x-mspowerpoint"),
+    ),
     TXT(DocumentFamily.TEXT, setOf("txt", "text", "log", "md", "markdown"), setOf("text/plain", "text/markdown")),
     ;
 

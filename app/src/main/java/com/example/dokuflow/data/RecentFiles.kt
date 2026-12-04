@@ -9,10 +9,11 @@ object RecentFiles {
 
     /**
      * Inserts [entry] or replaces the entry with the same URI, then sorts by [RecentFile.lastOpened]
-     * descending and caps the list at [maxEntries].
+     * descending and keeps at most [maxEntries] entries that are not favorites (favorites stay).
      *
      * Information the caller may not know is carried over from the existing entry: the reading
-     * position, bookmarks, the page count, the file size, the MIME type, and whether a persisted grant is held.
+     * position, bookmarks, the page count, the file size, the MIME type, the favorite flag and whether a
+     * persisted grant is held.
      */
     fun upsert(
         current: List<RecentFile>,
@@ -30,12 +31,17 @@ object RecentFiles {
                 pageCount = entry.pageCount ?: existing.pageCount,
                 sizeBytes = entry.sizeBytes ?: existing.sizeBytes,
                 mimeType = entry.mimeType ?: existing.mimeType,
+                favorite = entry.favorite || existing.favorite,
             )
         }
         val sorted = (current.filterNot { it.uri == entry.uri } + merged)
             .sortedByDescending { it.lastOpened }
-        return UpsertResult(files = sorted.take(maxEntries), evicted = sorted.drop(maxEntries))
+        var others = 0
+        val (kept, evicted) = sorted.partition { it.favorite || others++ < maxEntries }
+        return UpsertResult(files = kept, evicted = evicted)
     }
+
+    fun toggleFavorite(file: RecentFile): RecentFile = file.copy(favorite = !file.favorite)
 
     /** Adds [page] to the bookmarks of [file], or removes it if already bookmarked. */
     fun toggleBookmark(file: RecentFile, page: Int): RecentFile =

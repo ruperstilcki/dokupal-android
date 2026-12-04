@@ -1,10 +1,14 @@
 package com.example.dokuflow.ui.annotate
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,6 +31,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.HorizontalRule
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
@@ -80,7 +88,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dokuflow.R
 import com.example.dokuflow.data.SavedFile
 import com.example.dokuflow.pdf.annotate.PagePoint
-import com.example.dokuflow.pdf.annotate.SignatureMark
+import com.example.dokuflow.pdf.annotate.Marks
 import com.example.dokuflow.pdf.annotate.TextMark
 import com.example.dokuflow.ui.tools.common.ToolStatusHost
 import com.example.dokuflow.ui.tools.common.messageRes
@@ -114,6 +122,9 @@ fun AnnotateScreen(
     var showSignatureSheet by rememberSaveable { mutableStateOf(false) }
     var showSignaturePad by rememberSaveable { mutableStateOf(false) }
     var textEdit by remember { mutableStateOf<TextEdit?>(null) }
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.placeImage(uri)
+    }
 
     val requestBack = { if (hasChanges) confirmDiscard = true else onBack() }
     BackHandler(enabled = hasChanges || state.selectedId != null) {
@@ -167,7 +178,7 @@ fun AnnotateScreen(
                         when {
                             selectedMark != null && state.tool == AnnotateTool.SELECT -> SelectionBar(
                                 isText = selectedMark is TextMark,
-                                isSignature = selectedMark is SignatureMark,
+                                isScalable = Marks.isScalable(selectedMark),
                                 onEdit = { (selectedMark as? TextMark)?.let { textEdit = TextEdit.Existing(it) } },
                                 onSmaller = { viewModel.scaleSelected(1f / 1.15f) },
                                 onLarger = { viewModel.scaleSelected(1.15f) },
@@ -180,6 +191,9 @@ fun AnnotateScreen(
                             onTool = viewModel::setTool,
                             onSign = {
                                 if (signatures.isEmpty()) showSignaturePad = true else showSignatureSheet = true
+                            },
+                            onImage = {
+                                pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             },
                         )
                     }
@@ -230,12 +244,14 @@ fun AnnotateScreen(
                                 color = if (state.tool == AnnotateTool.HIGHLIGHTER) state.highlighterColor else state.penColor,
                                 width = if (state.tool == AnnotateTool.HIGHLIGHTER) HIGHLIGHTER_WIDTH else state.penWidth,
                                 highlighter = state.tool == AnnotateTool.HIGHLIGHTER,
+                                straight = state.straight,
                             ),
                             selectedId = state.selectedId,
                             textPainter = textPainter,
                             callbacks = callbacks,
                         )
                     }
+                    if (state.loadingImage) CircularProgressIndicator(Modifier.align(Alignment.Center))
                     if (state.pageCount > 1) {
                         PageSwitcher(
                             page = state.page,
@@ -257,12 +273,13 @@ fun AnnotateScreen(
             initialText = existing?.text.orEmpty(),
             initialSize = existing?.size ?: state.textSize,
             initialColor = existing?.color ?: state.textColor,
+            initialNote = existing?.note ?: state.textNote,
             onDismiss = { textEdit = null },
-            onConfirm = { text, size, color ->
+            onConfirm = { text, size, color, note ->
                 val (w, h) = textPainter.measure(text.ifBlank { " " }, size)
                 when (edit) {
-                    is TextEdit.New -> viewModel.addText(edit.at, text, size, color, w, h)
-                    is TextEdit.Existing -> viewModel.updateText(edit.mark.id, text, size, color, w, h)
+                    is TextEdit.New -> viewModel.addText(edit.at, text, size, color, w, h, note)
+                    is TextEdit.Existing -> viewModel.updateText(edit.mark.id, text, size, color, w, h, note)
                 }
                 textEdit = null
             },
@@ -330,10 +347,13 @@ private val TOOLS = listOf(
 )
 
 @Composable
-private fun ToolRow(tool: AnnotateTool, onTool: (AnnotateTool) -> Unit, onSign: () -> Unit) {
+private fun ToolRow(tool: AnnotateTool, onTool: (AnnotateTool) -> Unit, onSign: () -> Unit, onImage: () -> Unit) {
+    // Spread out when the tools fit, scroll on narrow screens.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .widthIn(min = maxWidth)
             .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
@@ -351,6 +371,13 @@ private fun ToolRow(tool: AnnotateTool, onTool: (AnnotateTool) -> Unit, onSign: 
             selected = false,
             onClick = onSign,
         )
+        ToolButton(
+            icon = Icons.Outlined.AddPhotoAlternate,
+            label = stringResource(R.string.annotate_tool_image),
+            selected = false,
+            onClick = onImage,
+        )
+    }
     }
 }
 
@@ -367,13 +394,13 @@ private fun ToolButton(icon: ImageVector, label: String, selected: Boolean, onCl
                 this.selected = selected
             }
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
     ) {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(16.dp))
                 .background(container)
-                .padding(horizontal = 14.dp, vertical = 4.dp),
+                .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             Icon(icon, contentDescription = null, tint = content)
         }
@@ -404,16 +431,31 @@ private fun ToolOptions(state: AnnotateUiState, viewModel: AnnotateViewModel) {
                         onClick = { viewModel.setPenWidth(w) },
                     )
                 }
+                StraightToggle(state.straight, viewModel::setStraight)
             }
-            AnnotateTool.HIGHLIGHTER ->
+            AnnotateTool.HIGHLIGHTER -> {
                 HIGHLIGHTER_COLORS.forEach { c ->
                     ColorDot(c, selected = c == state.highlighterColor, onClick = { viewModel.setHighlighterColor(c) })
                 }
+                Spacer(Modifier.width(4.dp))
+                StraightToggle(state.straight, viewModel::setStraight)
+            }
             AnnotateTool.TEXT -> Hint(R.string.annotate_hint_text)
             AnnotateTool.ERASER -> Hint(R.string.annotate_hint_eraser)
             AnnotateTool.SELECT -> Hint(R.string.annotate_hint_select)
         }
     }
+}
+
+/** Straight lines: underline or strike through text with the pen, mark whole lines with the highlighter. */
+@Composable
+private fun StraightToggle(straight: Boolean, onChange: (Boolean) -> Unit) {
+    FilterChip(
+        selected = straight,
+        onClick = { onChange(!straight) },
+        label = { Text(stringResource(R.string.annotate_straight)) },
+        leadingIcon = { Icon(Icons.Outlined.HorizontalRule, contentDescription = null, modifier = Modifier.size(18.dp)) },
+    )
 }
 
 @Composable
@@ -454,7 +496,7 @@ private fun Hint(text: Int) {
 @Composable
 private fun SelectionBar(
     isText: Boolean,
-    isSignature: Boolean,
+    isScalable: Boolean,
     onEdit: () -> Unit,
     onSmaller: () -> Unit,
     onLarger: () -> Unit,
@@ -480,7 +522,7 @@ private fun SelectionBar(
                 Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.annotate_edit_text))
             }
         }
-        if (isSignature) {
+        if (isScalable) {
             IconButton(onClick = onSmaller) {
                 Icon(Icons.Outlined.ZoomOut, contentDescription = stringResource(R.string.annotate_smaller))
             }
@@ -522,9 +564,11 @@ private fun TextMarkDialog(
     initialText: String,
     initialSize: Float,
     initialColor: Int,
+    initialNote: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (text: String, size: Float, color: Int) -> Unit,
+    onConfirm: (text: String, size: Float, color: Int, note: Boolean) -> Unit,
 ) {
+    var note by rememberSaveable { mutableStateOf(initialNote) }
     var text by rememberSaveable { mutableStateOf(initialText) }
     var size by rememberSaveable { mutableFloatStateOf(initialSize) }
     var color by rememberSaveable { mutableIntStateOf(initialColor) }
@@ -558,10 +602,18 @@ private fun TextMarkDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     PEN_COLORS.forEach { c -> ColorDot(c, selected = c == color, onClick = { color = c }) }
                 }
+                FilterChip(
+                    selected = note,
+                    onClick = { note = !note },
+                    label = { Text(stringResource(R.string.annotate_note_style)) },
+                    leadingIcon = {
+                        Icon(Icons.AutoMirrored.Outlined.StickyNote2, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text, size, color) }, enabled = text.isNotBlank() || initialText.isNotEmpty()) {
+            TextButton(onClick = { onConfirm(text, size, color, note) }, enabled = text.isNotBlank() || initialText.isNotEmpty()) {
                 Text(stringResource(R.string.tool_done))
             }
         },
