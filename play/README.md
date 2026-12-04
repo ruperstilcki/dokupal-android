@@ -137,7 +137,7 @@ Google-u dijagnostiku, pa to prijavljujemo
 - Core functionality: **Document management**.
 - Opis (paste):
 
-  > DokuFlow is a document reader and editor for PDF, Word, Excel, PowerPoint and OpenDocument files. Its
+  > DokuPal is a document reader and editor for PDF, Word, Excel, PowerPoint and OpenDocument files. Its
   > optional Files tab lists every document stored on the device in one place, with search and filters by type, so
   > users can find and open documents regardless of which app downloaded or created them (browsers, email,
   > messengers, scanners). Documents saved by other apps are not visible through MediaStore to our app, and the

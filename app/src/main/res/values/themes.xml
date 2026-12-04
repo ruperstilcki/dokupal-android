@@ -4,7 +4,7 @@
         AppCompatDelegate applies the in-app light/dark choice, and the View-based PDF viewer
         (androidx.pdf PdfViewerFragment) inflates Material components that read these attributes.
     -->
-    <style name="Theme.DokuFlow" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.DokuPal" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="android:windowBackground">@color/window_background</item>
     </style>

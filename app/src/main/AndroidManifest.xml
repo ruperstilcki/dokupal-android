@@ -21,7 +21,7 @@
         tools:ignore="ScopedStorage" />
 
     <!--
-        DokuFlow works fully offline. ML Kit's document scanner UI runs inside Google Play
+        DokuPal works fully offline. ML Kit's document scanner UI runs inside Google Play
         services; these permissions are only merged in for the SDK's usage telemetry.
     -->
     <uses-permission
@@ -32,7 +32,7 @@
         tools:node="remove" />
 
     <application
-        android:name=".DokuFlowApp"
+        android:name=".DokuPalApp"
         android:requestLegacyExternalStorage="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -41,7 +41,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.DokuFlow">
+        android:theme="@style/Theme.DokuPal">
 
         <activity
             android:name=".MainActivity"
@@ -53,7 +53,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- "Open with DokuFlow" from file managers, mail, messengers... -->
+            <!-- "Open with DokuPal" from file managers, mail, messengers... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -80,7 +80,7 @@
                 <data android:mimeType="text/tab-separated-values" />
             </intent-filter>
 
-            <!-- "Share to DokuFlow" (plain text is left out: shared text is usually not a file) -->
+            <!-- "Share to DokuPal" (plain text is left out: shared text is usually not a file) -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

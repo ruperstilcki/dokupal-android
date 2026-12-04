@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DokuFlow"
+rootProject.name = "DokuPal"
 include(":app")
  

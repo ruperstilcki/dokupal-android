@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PACKAGE_NAME: com.example.dokuflow
+  PACKAGE_NAME: app.dokupal
 
 jobs:
   internal:

@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">DokuFlow</string>
+    <string name="app_name">DokuPal</string>
 
     <!-- Common -->
     <string name="action_back">Back</string>
@@ -13,10 +13,10 @@
     <string name="home_recent_header">Recent</string>
     <string name="home_clear_recents">Clear list</string>
     <string name="home_empty_title">No documents yet</string>
-    <string name="home_empty_body">Open a PDF, Word, Excel, PowerPoint or OpenDocument file from your phone, or choose DokuFlow when opening one from another app.</string>
+    <string name="home_empty_body">Open a PDF, Word, Excel, PowerPoint or OpenDocument file from your phone, or choose DokuPal when opening one from another app.</string>
     <string name="home_remove_from_recents">Remove from list</string>
     <string name="home_clear_recents_title">Clear recent documents?</string>
-    <string name="home_clear_recents_body">The files themselves are not deleted. Only the list in DokuFlow is cleared; favorites stay.</string>
+    <string name="home_clear_recents_body">The files themselves are not deleted. Only the list in DokuPal is cleared; favorites stay.</string>
     <string name="home_filter_all">All</string>
     <string name="home_filter_favorites">Favorites</string>
     <string name="home_favorites_empty">No favorites yet. Use the menu next to a document, or the star in the viewer, to add one.</string>
@@ -40,7 +40,7 @@
     <string name="viewer_go">Go</string>
     <string name="viewer_no_app_found">No app found for this action.</string>
     <string name="viewer_error_title">Can\'t open this document</string>
-    <string name="viewer_error_permission">DokuFlow no longer has access to this file. Open it again from the app where it is stored.</string>
+    <string name="viewer_error_permission">DokuPal no longer has access to this file. Open it again from the app where it is stored.</string>
     <string name="viewer_error_not_found">The file was moved or deleted.</string>
     <string name="viewer_error_generic">The file may be damaged or is not a valid PDF.</string>
     <string name="viewer_error_remove">Remove from list</string>
@@ -67,7 +67,7 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_licenses">Open-source licenses</string>
-    <string name="settings_privacy_note">Your documents stay on this phone. DokuFlow has no internet access.</string>
+    <string name="settings_privacy_note">Your documents stay on this phone. DokuPal has no internet access.</string>
 
     <!-- Home tabs -->
     <string name="home_tab_recent">Recent</string>
@@ -90,8 +90,8 @@
     <string name="tool_working">Working…</string>
     <string name="tool_saved_title">Saved to Downloads</string>
     <plurals name="tool_saved_count">
-        <item quantity="one">%1$d file in Download/DokuFlow</item>
-        <item quantity="other">%1$d files in Download/DokuFlow</item>
+        <item quantity="one">%1$d file in Download/DokuPal</item>
+        <item quantity="other">%1$d files in Download/DokuPal</item>
     </plurals>
     <plurals name="tool_saved_more">
         <item quantity="one">and %1$d more file</item>
@@ -243,8 +243,8 @@
     <string name="office_close_search">Close search</string>
     <string name="office_error_title">Can\'t show this document</string>
     <string name="office_error_too_large">The document is too large to preview on this device.</string>
-    <string name="office_error_protected">This file is password protected. DokuFlow can\'t open password protected Office files yet.</string>
-    <string name="office_error_old_version">This file was saved by a very old Office version (before Office 97) that DokuFlow can\'t show.</string>
+    <string name="office_error_protected">This file is password protected. DokuPal can\'t open password protected Office files yet.</string>
+    <string name="office_error_old_version">This file was saved by a very old Office version (before Office 97) that DokuPal can\'t show.</string>
     <string name="office_error_damaged">The file may be damaged, or its content doesn\'t match its type.</string>
     <string name="office_label_image">Image</string>
     <string name="office_label_chart">Chart</string>
@@ -396,7 +396,7 @@
     <string name="resolution_screen" tools:ignore="PluralsCandidate">Screen (%1$d dpi)</string>
     <string name="resolution_standard" tools:ignore="PluralsCandidate">Standard (%1$d dpi)</string>
     <string name="resolution_print" tools:ignore="PluralsCandidate">Print quality (%1$d dpi)</string>
-    <string name="to_images_note">Images are saved to Download/DokuFlow, one per page.</string>
+    <string name="to_images_note">Images are saved to Download/DokuPal, one per page.</string>
     <plurals name="to_images_button">
         <item quantity="one">Save %1$d image</item>
         <item quantity="other">Save %1$d images</item>
@@ -447,7 +447,7 @@
     <!-- Files on the device (v0.6) -->
     <string name="home_tab_files">Files</string>
     <string name="files_access_title">See all your documents</string>
-    <string name="files_access_body">Allow DokuFlow to access all files to list every PDF, Word, Excel and PowerPoint document on this phone in one place. Files are only read on your phone and never uploaded.</string>
+    <string name="files_access_body">Allow DokuPal to access all files to list every PDF, Word, Excel and PowerPoint document on this phone in one place. Files are only read on your phone and never uploaded.</string>
     <string name="files_access_button">Allow access</string>
     <string name="files_search">Search documents</string>
     <string name="files_clear_search">Clear search</string>

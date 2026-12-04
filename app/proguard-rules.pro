@@ -1,5 +1,5 @@
 # PDFBox can decode JPEG 2000 images through the optional JP2ForAndroid library.
-# DokuFlow does not bundle it; such images are skipped when PDFBox renders or rewrites them.
+# DokuPal does not bundle it; such images are skipped when PDFBox renders or rewrites them.
 -dontwarn com.gemalto.jp2.**
 
 # ML Kit (document scanner, text recognition): its obfuscated internals break when R8 optimizes

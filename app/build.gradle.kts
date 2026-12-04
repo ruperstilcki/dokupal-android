@@ -29,13 +29,13 @@ fun signingValue(key: String, env: String): String? =
 
 android {
     // Working name. Both IDs must be replaced with the final brand before the first Play upload.
-    namespace = "com.example.dokuflow"
+    namespace = "app.dokupal"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.dokuflow"
+        applicationId = "app.dokupal"
         // androidx.pdf reading/rendering is supported down to API 28.
         minSdk = 28
         targetSdk = 37
@@ -77,7 +77,7 @@ android {
     packaging {
         resources {
             // Post-quantum tables pulled in by PDFBox's Bouncy Castle dependency (~8 MB);
-            // DokuFlow never uses those algorithms.
+            // DokuPal never uses those algorithms.
             excludes += "org/bouncycastle/pqc/**"
         }
     }

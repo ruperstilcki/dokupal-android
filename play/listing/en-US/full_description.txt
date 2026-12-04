@@ -1,4 +1,4 @@
-DokuFlow opens your PDFs and Office documents and gives you the tools to work with them, right on your phone. It has no ads, no account and no internet permission: your files never leave the device.
+DokuPal opens your PDFs and Office documents and gives you the tools to work with them, right on your phone. It has no ads, no account and no internet permission: your files never leave the device.
 
 READ PDF FILES
 • Smooth scrolling and pinch to zoom, even for documents with hundreds of pages
@@ -40,4 +40,4 @@ Optionally allow file access to see every PDF, Word, Excel and PowerPoint file o
 PRIVATE BY DESIGN
 • No internet permission: the app cannot upload your documents
 • No ads and no account
-• Everything you create is saved to Download/DokuFlow, where every file manager can see it
+• Everything you create is saved to Download/DokuPal, where every file manager can see it

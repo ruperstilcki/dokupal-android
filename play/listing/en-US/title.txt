@@ -1,1 +1,1 @@
-DokuFlow: PDF & Office Reader
+DokuPal: PDF & Office Reader
