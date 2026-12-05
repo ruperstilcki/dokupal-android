@@ -96,11 +96,9 @@ običan update sa Play-a.
 
 ## 6. App content (odgovori za formulare)
 
-**Privacy policy**: objavi `privacy-policy.html` na javnoj adresi i upiši URL. Pre toga zameni `CONTACT_EMAIL`
-svojom adresom za podršku. Opcije:
-- poseban mali **javni** GitHub repozitorijum samo sa tim fajlom (preimenuj ga u `index.html`) + GitHub Pages
-  (Settings → Pages → Deploy from branch); glavni repo ostaje privatan;
-- ili Google Sites stranica sa istim tekstom.
+**Privacy policy**: https://ruperstilcki.github.io/dokupal-android/play/privacy-policy.html
+(GitHub Pages iz ovog javnog repoa, grana `main`; `.nojekyll` u korenu da GitHub fajlove servira kakvi jesu).
+Kontakt u politici je isti mejl kao u Play Console-u. Kad se politika menja, promeni i „Effective date“.
 
 **Ads**: No, my app does not contain ads.
 
