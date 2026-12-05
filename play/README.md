@@ -35,59 +35,57 @@ Grafike se prave ponovo jednom komandom, a ime čitaju iz `strings.xml`:
 
 ## 2. Jednom: prvo izdanje ručno
 
-Google ne dozvoljava da prvi build stigne preko API-ja, pa prvi AAB šalješ ručno:
+Google ne dozvoljava da prvi build stigne preko API-ja, pa prvi AAB šalješ ručno. Lokalni build ima
+`versionCode` 1; GitHub posle šalje veće brojeve (broj commit-a).
 
 ```bash
 export JAVA_HOME=/snap/android-studio/current/jbr
-./gradlew bundleRelease -PappVersion=0.8.0
+./gradlew bundleRelease
 # rezultat: app/build/outputs/bundle/release/app-release.aab
 ```
 
-Play Console → Testing → **Internal testing** → Create new release → otpremi AAB → Save → Review → **Start rollout**.
-Dodaj sebe kao testera (Testers → email lista) da bi aplikaciju instalirao iz Play-a.
+Play Console → Test and release → Testing → **Closed testing** → Closed testing – Alpha → Manage track:
+Countries / regions, Testers (email lista, 12+ testera), pa **Create new release** → otpremi AAB → Next → Save →
+Publishing overview → **Send changes for review**. „Create new release“ je sivo dok zadaci sa Dashboard-a
+(koraci 5 i 6) nisu gotovi. Prvi pregled traje od nekoliko sati do nekoliko dana.
 
 ## 3. Jednom: automatsko slanje sa GitHub-a
 
-### 3a. Service account (ključ kojim GitHub sme da šalje build-ove)
-1. https://console.cloud.google.com → napravi projekat (bilo koje ime).
-2. APIs & Services → Library → uključi **Google Play Android Developer API**.
-3. IAM & Admin → Service Accounts → Create service account (bez uloga) → Keys → Add key → **JSON**.
-   Fajl sačuvaj van projekta (npr. `~/Documents/play-service-account.json`); ne ide u git.
-4. Play Console → **Users and permissions** → Invite new users → email service account-a
-   (`...@...iam.gserviceaccount.com`) → App permissions → izaberi aplikaciju →
-   uključi **Release apps to testing tracks** (i „View app information“). Invite.
+Kod je na GitHub-u: `ruperstilcki/dokupal-android` (javni repo). Tajne za potpisivanje (`SIGNING_*`) i
+promenljiva `PLAY_TRACK=alpha` su postavljene. Fali još ključ kojim GitHub sme da šalje na Play; dok ga nema,
+workflow napravi AAB, ali ga ne šalje (žuto upozorenje u Actions).
 
-### 3b. GitHub repozitorijum i tajne
-Napravi **privatni** repozitorijum na GitHub-u, pa iz korena projekta:
+Service account je isti kao za ostale aplikacije (`github-play-upload@familytreeatlas-play.iam.gserviceaccount.com`),
+pa novi ne treba:
+1. Play Console → **Users and permissions** → klik na service account → App permissions → **Add app** → DokuPal →
+   Apply → **Release apps to testing tracks** → Apply → **Save changes**.
+2. JSON ključ tog service account-a u GitHub (Google Cloud → projekat familytreeatlas-play → IAM & Admin →
+   Service Accounts → service account → Keys → Add key → JSON, ako stari fajl ne postoji):
+   ```bash
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --repo ruperstilcki/dokupal-android < ~/Downloads/kljuc.json
+   ```
+3. Dok aplikacija nije prošla prvi Google-ov pregled, Play prima samo nacrte („Only releases with status draft may
+   be created on draft app“). Tada: `gh variable set PLAY_RELEASE_STATUS --body draft --repo ruperstilcki/dokupal-android`,
+   a posle odobrenja `gh variable delete PLAY_RELEASE_STATUS --repo ruperstilcki/dokupal-android`.
 
-```bash
-git remote add origin git@github.com:TVOJ_NALOG/IME_REPOA.git
-git push -u origin main
+Kad je sve podešeno: GitHub › Actions › Release to Google Play › **Run workflow**, da proveriš da sve radi.
 
-# Tajne (gh CLI; isto može ručno u Settings → Secrets and variables → Actions)
-base64 -w0 upload-keystore.jks | gh secret set SIGNING_KEYSTORE_BASE64
-grep storePassword keystore.properties | cut -d= -f2- | tr -d '\n' | gh secret set SIGNING_STORE_PASSWORD
-grep keyPassword keystore.properties | cut -d= -f2- | tr -d '\n' | gh secret set SIGNING_KEY_PASSWORD
-printf upload | gh secret set SIGNING_KEY_ALIAS
-gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/Documents/play-service-account.json
-```
+## 4. Svako sledeće izdanje
 
-## 4. Svako sledeće izdanje (kada je sve iznad gotovo)
+Svaki `git push` na `main` koji menja aplikaciju (`app/`, Gradle fajlovi, `play/whatsnew/`) pokreće
+`.github/workflows/play.yml`: testovi → AAB potpisan upload ključem → **Closed testing – Alpha**. Svaka verzija ide
+Google-u na pregled (posle prvog odobrenja obično od nekoliko minuta do nekoliko sati), pa je testeri dobijaju kao
+običan update sa Play-a.
 
-```bash
-# 1) upiši novosti u play/whatsnew/whatsnew-en-US i commit-uj
-git commit -am "Release 0.8.1"
-# 2) tag sa verzijom pokreće build i slanje na Internal testing
-git tag v0.8.1
-git push origin main v0.8.1
-```
-
-- Verzija dolazi iz taga: `v1.2.3` → versionName `1.2.3`, versionCode `10203`. Svaki novi tag mora da bude veći.
-- Tok se prati na GitHub-u, u kartici **Actions** (testovi → potpisan AAB → Play). AAB i R8 mapping ostaju
-  sačuvani kao artifact.
-- U produkciju puštaš ručno: Play Console → Internal testing → **Promote release** → Closed testing ili Production.
-  Tako ništa ne ode korisnicima bez tvoje provere.
-- Za lokalni build bez taga verzija se uzima iz `gradle.properties` (`appVersion`).
+- `versionCode` je broj commit-a na `main`, pa raste sam. `versionName` je `appVersion` u `gradle.properties`;
+  menjaš ga ručno kad hoćeš novu oznaku.
+- „Šta je novo“: `play/whatsnew/whatsnew-en-US` (najviše 500 znakova). Promeni tekst pre push-a kad verzija donosi
+  nešto novo.
+- Tok se prati na GitHub-u, u kartici **Actions**. AAB i R8 mapping ostaju sačuvani kao artifact.
+- Druga traka: GitHub promenljiva `PLAY_TRACK` (`internal`, `alpha`, `production`; za produkciju service account
+  treba i dozvolu „Release to production…“).
+- Publishing overview → **Managed publishing** treba da bude isključen; inače odobrena verzija čeka da je ručno
+  objaviš.
 
 ## 5. Store listing (Main store listing)
 

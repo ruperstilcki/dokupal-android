@@ -6,17 +6,18 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Release version: `appVersion` in gradle.properties, or -PappVersion=1.2.3 (CI takes it from the
-// git tag v1.2.3). The version code follows from it: 1.2.3 -> 10203, so every release counts up.
+// Version name: `appVersion` in gradle.properties, changed by hand when a release gets a new label.
 val appVersion: String = providers.gradleProperty("appVersion").get()
-val appVersionCode: Int = run {
-    val parts = appVersion.split('.').map { it.toIntOrNull() }
-    require(parts.size == 3 && parts.all { it != null && it in 0..99 }) {
-        "appVersion must look like 1.2.3 (each part 0-99), got '$appVersion'"
-    }
-    val (major, minor, patch) = parts.map { it!! }
-    major * 10_000 + minor * 100 + patch
+require(Regex("""\d{1,2}\.\d{1,2}\.\d{1,2}""").matches(appVersion)) {
+    "appVersion must look like 1.2.3 (each part 0-99), got '$appVersion'"
 }
+
+// Every Play upload needs a higher version code. CI passes the commit count of main
+// (-PappVersionCode=…, .github/workflows/play.yml); local builds keep 1, the code of the first,
+// manual upload.
+val appVersionCode: Int = providers.gradleProperty("appVersionCode").orNull
+    ?.let { requireNotNull(it.toIntOrNull()) { "appVersionCode must be a number, got '$it'" } }
+    ?: 1
 
 // Upload-key signing for release builds: keystore.properties next to this project (kept out of
 // git), or SIGNING_* environment variables on CI. Without either, release builds are unsigned.
@@ -28,7 +29,7 @@ fun signingValue(key: String, env: String): String? =
     keystoreProperties.getProperty(key) ?: providers.environmentVariable(env).orNull
 
 android {
-    // Working name. Both IDs must be replaced with the final brand before the first Play upload.
+    // The application ID is permanent on Google Play once the first bundle is uploaded.
     namespace = "app.dokupal"
     compileSdk {
         version = release(37)
